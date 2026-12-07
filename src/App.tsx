@@ -1,0 +1,198 @@
+import React, { useState, useEffect } from 'react';
+import {
+  LayoutDashboard,
+  BookOpen,
+  ClipboardCheck,
+  Layers,
+  Calculator,
+  Atom,
+  Moon,
+  Sun,
+  Youtube,
+} from 'lucide-react';
+import { NavTab } from './types';
+import { useProgress } from './hooks/useProgress';
+import { DashboardView } from './components/DashboardView';
+import { FormulasView } from './components/FormulasView';
+import { ExamView } from './components/ExamView';
+import { FlashcardsView } from './components/FlashcardsView';
+import { CalculatorView } from './components/CalculatorView';
+import { StudyHubView } from './components/StudyHubView';
+import { ConstantsModal } from './components/ConstantsModal';
+
+const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] =
+  [
+    { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
+    { id: 'formulas', label: 'Công thức & Bẫy', icon: BookOpen },
+    { id: 'exams', label: 'Luyện đề thi', icon: ClipboardCheck },
+    { id: 'studyhub', label: 'Video & Tự luận', icon: Youtube },
+    { id: 'flashcards', label: 'Flashcards', icon: Layers },
+    { id: 'calculator', label: 'Máy tính', icon: Calculator },
+  ];
+
+export function App() {
+  const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [constantsOpen, setConstantsOpen] = useState(false);
+  const [autoStartWrong, setAutoStartWrong] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('vl1_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  const {
+    progress,
+    recordExamAttempt,
+    toggleBookmark,
+    toggleMasteredFlashcard,
+    setExamDate,
+    resetProgress,
+  } = useProgress();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add('dark');
+      localStorage.setItem('vl1_theme', 'dark');
+    } else {
+      root.classList.remove('dark');
+      localStorage.setItem('vl1_theme', 'light');
+    }
+  }, [darkMode]);
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-md dark:border-stone-800 dark:bg-stone-950/90">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          {/* Brand */}
+          <button
+            onClick={() => setActiveTab('dashboard')}
+            className="flex items-center gap-2.5 text-left"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6e2d0c] font-mono text-sm font-extrabold text-amber-200 shadow-xs">
+              VL1
+            </div>
+            <div className="hidden sm:block">
+              <div className="text-sm font-extrabold leading-tight text-stone-900 dark:text-stone-100">
+                Vật Lý 1 Master
+              </div>
+              <div className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                Ôn thi cuối kỳ • HCMUT
+              </div>
+            </div>
+          </button>
+
+          {/* Desktop Navigation */}
+          <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setActiveTab(id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-amber-900/10 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300'
+                      : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Tools */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setConstantsOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
+            >
+              <Atom className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Hằng số</span>
+            </button>
+            <button
+              onClick={() => setDarkMode((d) => !d)}
+              aria-label={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              className="rounded-lg border border-stone-200 p-2 text-stone-600 transition hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Bottom/Sub Navigation */}
+        <nav
+          aria-label="Điều hướng di động"
+          className="flex overflow-x-auto border-t border-stone-100 px-2 py-1.5 md:hidden dark:border-stone-800"
+        >
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-amber-900/10 text-amber-900 dark:bg-amber-950 dark:text-amber-300'
+                    : 'text-stone-600 dark:text-stone-400'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        {activeTab === 'dashboard' && (
+          <DashboardView
+            progress={progress}
+            onNavigate={setActiveTab}
+            onStartWrongReview={() => {
+              setAutoStartWrong(true);
+              setActiveTab('exams');
+            }}
+            onUpdateExamDate={setExamDate}
+            onResetProgress={resetProgress}
+          />
+        )}
+        {activeTab === 'formulas' && <FormulasView />}
+        {activeTab === 'exams' && (
+          <ExamView
+            progress={progress}
+            autoStartWrong={autoStartWrong}
+            onClearAutoStart={() => setAutoStartWrong(false)}
+            onToggleBookmark={toggleBookmark}
+            onRecordAttempt={recordExamAttempt}
+          />
+        )}
+        {activeTab === 'studyhub' && <StudyHubView />}
+        {activeTab === 'flashcards' && (
+          <FlashcardsView
+            masteredIds={progress.masteredFlashcardIds}
+            onToggleMastered={toggleMasteredFlashcard}
+          />
+        )}
+        {activeTab === 'calculator' && <CalculatorView />}
+      </main>
+
+      {/* Footer */}
+      <footer className="mt-10 border-t border-stone-200/80 py-6 text-center text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
+        Vật Lý 1 Master • Dữ liệu tham khảo từ Tuyển tập 23 Đề Thi Cuối Kỳ Vật Lý 1 (HCMUT CNCP) •
+        Chúc bạn ôn thi hiệu quả và đạt điểm A!
+      </footer>
+
+      <ConstantsModal isOpen={constantsOpen} onClose={() => setConstantsOpen(false)} />
+    </div>
+  );
+}
+
+export default App;

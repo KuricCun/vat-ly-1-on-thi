@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  :root {
+    --bg-canvas: #faf7f2;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f3ece1;
+    --text-primary: #1f1815;
+    --text-secondary: #5c4b41;
+    --border-default: #e6dac8;
+    --accent-primary: #8c3b0f;
+    --accent-secondary: #c25e18;
+  }
+
+  .dark {
+    --bg-canvas: #14110f;
+    --bg-surface: #1e1916;
+    --bg-subtle: #29221e;
+    --text-primary: #f5efe6;
+    --text-secondary: #bba99a;
+    --border-default: #382e28;
+    --accent-primary: #e07b39;
+    --accent-secondary: #f59e0b;
+  }
+
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
+
+/* Custom KaTeX tweaks for clean readability */
+.katex-display {
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+.katex {
+  font-size: 1.04em;
+}
+
+/* 3D Flashcard Flip */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 59, 15, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 59, 15, 0.45);
+}

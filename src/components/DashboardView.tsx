@@ -1,0 +1,359 @@
+import React from 'react';
+import {
+  BookOpen,
+  ClipboardCheck,
+  Layers,
+  Calculator,
+  AlertCircle,
+  Trophy,
+  Calendar,
+  ArrowRight,
+  Flame,
+  RotateCcw,
+} from 'lucide-react';
+import { NavTab, TopicId, UserProgress } from '../types';
+import { TOPIC_META } from '../data/constants';
+import { ALL_QUESTIONS } from '../data/exams';
+import { FLASHCARDS } from '../data/flashcards';
+
+interface Props {
+  progress: UserProgress;
+  onNavigate: (tab: NavTab) => void;
+  onStartWrongReview: () => void;
+  onUpdateExamDate: (iso: string) => void;
+  onResetProgress: () => void;
+}
+
+export const DashboardView: React.FC<Props> = ({
+  progress,
+  onNavigate,
+  onStartWrongReview,
+  onUpdateExamDate,
+  onResetProgress,
+}) => {
+  const daysLeft = Math.max(
+    0,
+    Math.ceil((new Date(progress.examDateIso).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+  );
+
+  const avgScore =
+    progress.examAttempts.length > 0
+      ? (
+          progress.examAttempts.reduce((sum, a) => sum + a.score10, 0) /
+          progress.examAttempts.length
+        ).toFixed(2)
+      : '—';
+
+  const topicStats = (['thermo', 'electrostatics', 'magnetism'] as TopicId[]).map((topic) => {
+    let correct = 0;
+    let total = 0;
+    progress.examAttempts.forEach((a) => {
+      correct += a.byTopic[topic]?.correct ?? 0;
+      total += a.byTopic[topic]?.total ?? 0;
+    });
+    const accuracy = total > 0 ? Math.round((correct / total) * 100) : null;
+    const totalInBank = ALL_QUESTIONS.filter((q) => q.topic === topic).length;
+    return { topic, accuracy, total, totalInBank };
+  });
+
+  const flashcardPct = Math.round((progress.masteredFlashcardIds.length / FLASHCARDS.length) * 100);
+
+  return (
+    <div className="space-y-6">
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden rounded-xl border border-amber-900/20 bg-gradient-to-br from-[#4a1e07] via-[#6e2d0c] to-[#8c3b0f] p-6 text-amber-50 shadow-sm sm:p-8">
+        <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-950/40 px-3 py-1 text-xs font-medium tracking-wide text-amber-200">
+              <Flame className="h-3.5 w-3.5 text-amber-400" />
+              HCMUT • ÔN THI CUỐI KỲ VẬT LÝ 1 (PH1003)
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              Hệ thống Ôn tập &amp; Luyện Đề Vật Lý 1
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-amber-100/90 sm:text-base">
+              Tổng hợp <strong>{ALL_QUESTIONS.length} câu hỏi chuẩn đề thi thật</strong> (HK251,
+              HK241, HK221–HK191, BKEL Quiz &amp; Physics A1) kèm lời giải chi tiết KaTeX, chuỗi
+              video bài giảng YouTube, 6 bài tự luận mẫu cô Miền &amp; sổ tay công thức 3 chương.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button
+                onClick={() => onNavigate('exams')}
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-stone-950 transition hover:bg-amber-300"
+              >
+                <ClipboardCheck className="h-4 w-4" />
+                Vào Phòng Thi Thử
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => onNavigate('formulas')}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-200/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <BookOpen className="h-4 w-4" />
+                Sổ Tay Công Thức
+              </button>
+            </div>
+          </div>
+
+          {/* Countdown Box */}
+          <div className="flex shrink-0 flex-col justify-between rounded-xl border border-amber-200/20 bg-stone-950/35 p-4 backdrop-blur-xs sm:min-w-[220px]">
+            <div className="flex items-center justify-between text-xs font-medium text-amber-200">
+              <span className="flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5" />
+                Đếm ngược ngày thi
+              </span>
+            </div>
+            <div className="my-2 flex items-baseline gap-2">
+              <span className="font-mono text-4xl font-extrabold text-amber-300">{daysLeft}</span>
+              <span className="text-sm text-amber-100">ngày nữa</span>
+            </div>
+            <label className="mt-1 block text-[11px] text-amber-200/80">
+              Ngày thi của bạn:
+              <input
+                type="date"
+                value={progress.examDateIso}
+                onChange={(e) => onUpdateExamDate(e.target.value)}
+                className="mt-1 block w-full rounded border border-amber-200/25 bg-stone-900/60 px-2 py-1 text-xs text-white outline-none focus:border-amber-400"
+              />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick Stats */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span>Đề đã hoàn thành</span>
+            <ClipboardCheck className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+          </div>
+          <div className="mt-2 font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
+            {progress.examAttempts.length}
+          </div>
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            Tổng ngân hàng: {ALL_QUESTIONS.length} câu
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span>Điểm trung bình (thang 10)</span>
+            <Trophy className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+          </div>
+          <div className="mt-2 font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
+            {avgScore}
+          </div>
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            Mục tiêu qua môn ≥ 5.0, điểm A ≥ 8.5
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span>Câu làm sai cần ôn lại</span>
+            <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+          </div>
+          <div className="mt-2 flex items-baseline justify-between">
+            <span className="font-mono text-2xl font-bold text-rose-700 dark:text-rose-400">
+              {progress.wrongQuestionIds.length}
+            </span>
+            {progress.wrongQuestionIds.length > 0 && (
+              <button
+                onClick={onStartWrongReview}
+                className="text-xs font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-600 dark:text-amber-400"
+              >
+                Ôn ngay →
+              </button>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            Tự động xóa khi bạn làm đúng lại
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span>Flashcards đã thuộc</span>
+            <Layers className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+          </div>
+          <div className="mt-2 font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
+            {progress.masteredFlashcardIds.length}/{FLASHCARDS.length}
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+            <div
+              className="h-full rounded-full bg-emerald-600 transition-all"
+              style={{ width: `${flashcardPct}%` }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 3 Core Chapters Breakdown + Study Plan */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 lg:col-span-2 dark:border-stone-800 dark:bg-stone-900">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">
+              Phân tích 3 Chương Trọng Tâm Cuối Kỳ
+            </h2>
+            <span className="text-xs text-stone-500 dark:text-stone-400">
+              Độ chính xác từ các lần thi
+            </span>
+          </div>
+          <div className="space-y-3">
+            {topicStats.map(({ topic, accuracy, total, totalInBank }) => {
+              const meta = TOPIC_META[topic];
+              return (
+                <div
+                  key={topic}
+                  className="rounded-lg border border-stone-200/80 bg-stone-50/60 p-4 dark:border-stone-800 dark:bg-stone-800/40"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className={`text-sm font-bold ${meta.colorClass}`}>{meta.label}</h3>
+                      <p className="mt-0.5 text-xs text-stone-600 dark:text-stone-400">
+                        {meta.description}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-mono text-sm font-bold text-stone-900 dark:text-stone-100">
+                        {accuracy !== null ? `${accuracy}% đúng` : 'Chưa làm'}
+                      </span>
+                      <div className="text-[11px] text-stone-500 dark:text-stone-400">
+                        {total > 0 ? `Đã thử ${total} lượt` : `${totalInBank} câu trong kho`}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700">
+                    <div
+                      className="h-full rounded-full bg-amber-700 transition-all dark:bg-amber-500"
+                      style={{ width: `${accuracy ?? 0}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Quick Actions & Study Roadmap */}
+        <section className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+          <div>
+            <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">
+              Chiến thuật ôn cấp tốc
+            </h2>
+            <ol className="mt-3 space-y-3 text-sm text-stone-700 dark:text-stone-300">
+              <li className="flex gap-2.5">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                  1
+                </span>
+                <span>
+                  Đọc kỹ <strong>10 Bẫy lý thuyết</strong> trong Sổ tay (chiếm 35–40% câu L.O.1).
+                </span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                  2
+                </span>
+                <span>
+                  Lật hết <strong>26 Flashcards</strong> để nhớ phản xạ nhanh công thức Gauss,
+                  Carnot, Biot-Savart, Lorentz.
+                </span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                  3
+                </span>
+                <span>
+                  Bấm giờ <strong>90 phút</strong> làm trọn Đề HK251 và HK241, sau đó ôn sạch danh
+                  sách câu sai.
+                </span>
+              </li>
+            </ol>
+          </div>
+
+          <div className="mt-5 space-y-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+            <button
+              onClick={() => onNavigate('flashcards')}
+              className="flex w-full items-center justify-between rounded-lg border border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
+            >
+              <span className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                Luyện Flashcards công thức
+              </span>
+              <ArrowRight className="h-4 w-4 text-stone-400" />
+            </button>
+            <button
+              onClick={() => onNavigate('calculator')}
+              className="flex w-full items-center justify-between rounded-lg border border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
+            >
+              <span className="flex items-center gap-2">
+                <Calculator className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                Máy tính kiểm tra công thức
+              </span>
+              <ArrowRight className="h-4 w-4 text-stone-400" />
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* Recent Exam History */}
+      {progress.examAttempts.length > 0 && (
+        <section className="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">
+              Lịch sử làm bài gần đây
+            </h2>
+            <button
+              onClick={onResetProgress}
+              className="inline-flex items-center gap-1.5 text-xs text-stone-500 hover:text-rose-600 dark:text-stone-400"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Đặt lại tiến độ
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-stone-200 text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
+                  <th className="py-2 pr-4">Đề thi</th>
+                  <th className="py-2 pr-4">Kết quả</th>
+                  <th className="py-2 pr-4">Điểm (10)</th>
+                  <th className="py-2">Thời gian</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
+                {progress.examAttempts.slice(0, 6).map((a) => (
+                  <tr key={a.id}>
+                    <td className="py-2.5 pr-4 font-medium text-stone-800 dark:text-stone-200">
+                      {a.examTitle}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-stone-600 dark:text-stone-400">
+                      {a.correctCount}/{a.totalCount} câu
+                    </td>
+                    <td className="py-2.5 pr-4">
+                      <span
+                        className={`inline-flex rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
+                          a.score10 >= 8
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                            : a.score10 >= 5
+                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                            : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                        }`}
+                      >
+                        {a.score10.toFixed(2)}
+                      </span>
+                    </td>
+                    <td className="py-2.5 text-xs text-stone-500 dark:text-stone-400">
+                      {Math.floor(a.durationSeconds / 60)}p {a.durationSeconds % 60}s •{' '}
+                      {new Date(a.dateIso).toLocaleDateString('vi-VN')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};
