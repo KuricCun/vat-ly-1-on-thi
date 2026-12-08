@@ -180,6 +180,9 @@ export function App() {
           <RoadmapView
             completedRoadmapIds={progress.completedRoadmapIds}
             completedSbtIds={progress.completedSbtIds}
+            bookmarkedIds={progress.bookmarkedQuestionIds}
+            onToggleBookmark={toggleBookmark}
+            onRecordAttempt={recordExamAttempt}
             onToggleRoadmapTask={toggleRoadmapTask}
             onToggleSbtProblem={toggleSbtProblem}
             onSetSbtBulk={setSbtProblemsBulk}
@@ -200,6 +203,7 @@ export function App() {
             onClearAutoStart={() => setAutoStartWrong(false)}
             onToggleBookmark={toggleBookmark}
             onRecordAttempt={recordExamAttempt}
+            onSyncSolvedSbtKeys={(keys) => setSbtProblemsBulk(keys, true)}
           />
         )}
         {activeTab === 'studyhub' && <StudyHubView />}

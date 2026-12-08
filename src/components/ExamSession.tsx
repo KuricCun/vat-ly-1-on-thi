@@ -11,7 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { ExamAttempt, ExamSet, TopicId } from '../types';
+import { ExamAttempt, ExamSet, Question, TopicId } from '../types';
 import { TOPIC_META } from '../data/constants';
 import { MathText } from './MathText';
 import { QuestionDiagram } from './QuestionDiagram';
@@ -22,6 +22,7 @@ interface Props {
   bookmarkedIds: string[];
   onToggleBookmark: (questionId: string) => void;
   onFinish: (attempt: ExamAttempt, wrongIds: string[], correctIds: string[]) => void;
+  onQuestionAnsweredCorrectly?: (question: Question) => void;
   onExit: () => void;
 }
 
@@ -33,6 +34,7 @@ export const ExamSession: React.FC<Props> = ({
   bookmarkedIds,
   onToggleBookmark,
   onFinish,
+  onQuestionAnsweredCorrectly,
   onExit,
 }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -281,6 +283,22 @@ export const ExamSession: React.FC<Props> = ({
 
             {currentQ.diagramKey && <QuestionDiagram diagramKey={currentQ.diagramKey} />}
 
+            {currentQ.imageUrl && (
+              <figure className="my-4 flex flex-col items-center rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-700">
+                <img
+                  src={`${import.meta.env.BASE_URL}sbt-figs/${currentQ.imageUrl}`}
+                  alt={currentQ.figureCaption || `Hình minh họa câu ${currentQ.number}`}
+                  className="max-h-72 w-auto rounded object-contain"
+                  loading="lazy"
+                />
+                {currentQ.figureCaption && (
+                  <figcaption className="mt-1.5 text-xs font-medium text-stone-500">
+                    {currentQ.figureCaption}
+                  </figcaption>
+                )}
+              </figure>
+            )}
+
             {/* Options */}
             <div className="mt-5 space-y-2.5">
               {currentQ.options.map((opt, optIdx) => {
@@ -309,12 +327,15 @@ export const ExamSession: React.FC<Props> = ({
                     key={optIdx}
                     type="button"
                     disabled={submitted}
-                    onClick={() =>
+                    onClick={() => {
                       setAnswers((prev) => ({
                         ...prev,
                         [currentQ.id]: optIdx,
-                      }))
-                    }
+                      }));
+                      if (mode === 'practice' && optIdx === currentQ.correctIndex) {
+                        onQuestionAnsweredCorrectly?.(currentQ);
+                      }
+                    }}
                     className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition ${stateClass}`}
                   >
                     <span

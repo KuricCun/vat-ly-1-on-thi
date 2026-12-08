@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ExamAttempt, ExamSet, Question, TopicId, UserProgress } from '../types';
 import { ALL_EXAMS, ALL_QUESTIONS } from '../data/exams';
+import { SBT_CHAPTER_EXAMS } from '../data/sbt';
 import { TOPIC_META } from '../data/constants';
 import { ExamSession } from './ExamSession';
 
@@ -59,6 +60,7 @@ interface Props {
   onClearAutoStart?: () => void;
   onToggleBookmark: (id: string) => void;
   onRecordAttempt: (attempt: ExamAttempt, wrongIds: string[], correctIds: string[]) => void;
+  onSyncSolvedSbtKeys?: (keys: string[]) => void;
 }
 
 export const ExamView: React.FC<Props> = ({
@@ -67,6 +69,7 @@ export const ExamView: React.FC<Props> = ({
   onClearAutoStart,
   onToggleBookmark,
   onRecordAttempt,
+  onSyncSolvedSbtKeys,
 }) => {
   const [sprintLang, setSprintLang] = useState<SprintLanguageFilter>('all');
   const [activeSession, setActiveSession] = useState<{
@@ -148,7 +151,19 @@ export const ExamView: React.FC<Props> = ({
         mode={activeSession.mode}
         bookmarkedIds={progress.bookmarkedQuestionIds}
         onToggleBookmark={onToggleBookmark}
-        onFinish={onRecordAttempt}
+        onQuestionAnsweredCorrectly={(q) => {
+          if (q.sbtKey) onSyncSolvedSbtKeys?.([q.sbtKey]);
+        }}
+        onFinish={(attempt, wrongIds, correctIds) => {
+          onRecordAttempt(attempt, wrongIds, correctIds);
+          if (onSyncSolvedSbtKeys && correctIds.length > 0) {
+            const correctSet = new Set(correctIds);
+            const keys = activeSession.exam.questions
+              .filter((q) => correctSet.has(q.id) && q.sbtKey)
+              .map((q) => q.sbtKey as string);
+            if (keys.length > 0) onSyncSolvedSbtKeys(keys);
+          }
+        }}
         onExit={() => setActiveSession(null)}
       />
     );
@@ -295,6 +310,77 @@ export const ExamView: React.FC<Props> = ({
                     Thi thật ({exam.durationMinutes}p)
                   </button>
                   <button
+                    onClick={() => setActiveSession({ exam, mode: 'practice' })}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-800 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
+                  >
+                    <BookOpenCheck className="h-3.5 w-3.5" />
+                    Luyện tập
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* SBT A1 Chapters 4-8 Exam Bank */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            Sách Bài Tập Vật Lý 1 A1 — Chương 4–8 (269 câu chuẩn đề cương)
+          </h2>
+          <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+            Đã tick {progress.completedSbtIds.length}/269 bài SBT
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {SBT_CHAPTER_EXAMS.map((exam) => {
+            const completedSet = new Set(progress.completedSbtIds);
+            const doneCount = exam.questions.filter(
+              (q) => q.sbtKey && completedSet.has(q.sbtKey)
+            ).length;
+            const pct =
+              exam.questions.length > 0
+                ? Math.round((doneCount / exam.questions.length) * 100)
+                : 0;
+
+            return (
+              <div
+                key={exam.id}
+                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 transition hover:border-emerald-600/40 dark:border-stone-800 dark:bg-stone-900"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-md bg-emerald-100 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300">
+                      {exam.code}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-stone-600 dark:text-stone-400">
+                      {doneCount}/{exam.questions.length} ({pct}%)
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 text-sm font-bold text-stone-900 dark:text-stone-100">
+                    {exam.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">{exam.subtitle}</p>
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
+                    <div
+                      className="h-full rounded-full bg-emerald-600 transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSession({ exam, mode: 'exam' })}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-amber-800 px-3 py-2 text-xs font-bold text-white transition hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    Thi {exam.durationMinutes}p
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setActiveSession({ exam, mode: 'practice' })}
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-800 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
                   >

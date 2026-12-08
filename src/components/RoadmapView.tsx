@@ -15,8 +15,9 @@ import {
   ChevronUp,
   ListChecks,
   RotateCcw,
+  Play,
 } from 'lucide-react';
-import { NavTab, RoadmapTier } from '../types';
+import { ExamAttempt, ExamSet, NavTab, RoadmapTier, SbtSection } from '../types';
 import { ROADMAP_DAYS, ROADMAP_TIER_META, TOTAL_ROADMAP_TASKS } from '../data/roadmap';
 import {
   DRIVE_RESOURCES,
@@ -25,14 +26,24 @@ import {
   SBT_SECTIONS,
   TOTAL_SBT_PROBLEMS,
 } from '../data/sbtChecklist';
+import {
+  SBT_CHAPTER_EXAMS,
+  SBT_QUESTIONS_BY_KEY,
+  getSbtQuestionsForSection,
+} from '../data/sbt';
 import { TOPIC_META } from '../data/constants';
 import { MathText } from './MathText';
+import { ExamSession } from './ExamSession';
+import { SbtQuestionModal } from './SbtQuestionModal';
 
 interface Props {
   completedRoadmapIds: string[];
   completedSbtIds: string[];
+  bookmarkedIds: string[];
+  onToggleBookmark: (id: string) => void;
+  onRecordAttempt: (attempt: ExamAttempt, wrongIds: string[], correctIds: string[]) => void;
   onToggleRoadmapTask: (id: string) => void;
-  onToggleSbtProblem: (key: string) => void;
+  onToggleSbtProblem?: (key: string) => void;
   onSetSbtBulk: (keys: string[], markDone: boolean) => void;
   onNavigate: (tab: NavTab) => void;
 }
@@ -57,8 +68,10 @@ const CHAPTER_LABELS: Record<4 | 5 | 6 | 7 | 8, string> = {
 export const RoadmapView: React.FC<Props> = ({
   completedRoadmapIds,
   completedSbtIds,
+  bookmarkedIds,
+  onToggleBookmark,
+  onRecordAttempt,
   onToggleRoadmapTask,
-  onToggleSbtProblem,
   onSetSbtBulk,
   onNavigate,
 }) => {
@@ -68,6 +81,8 @@ export const RoadmapView: React.FC<Props> = ({
   const [chapterFilter, setChapterFilter] = useState<'all' | 4 | 5 | 6 | 7 | 8>('all');
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [highlightedSectionId, setHighlightedSectionId] = useState<string | null>(null);
+  const [modalTarget, setModalTarget] = useState<{ section: SbtSection; key: string } | null>(null);
+  const [activeSbtSession, setActiveSbtSession] = useState<ExamSet | null>(null);
 
   const completedRoadmapSet = useMemo(() => new Set(completedRoadmapIds), [completedRoadmapIds]);
   const completedSbtSet = useMemo(() => new Set(completedSbtIds), [completedSbtIds]);
@@ -162,6 +177,51 @@ export const RoadmapView: React.FC<Props> = ({
   const toggleSectionCollapse = (id: string) => {
     setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
   };
+
+  const handleStartSectionPractice = (sec: SbtSection) => {
+    const qs = getSbtQuestionsForSection(sec.id);
+    if (qs.length === 0) return;
+    setActiveSbtSession({
+      id: `sbt-sec-${sec.id}`,
+      code: `SBT CH.${sec.chapter}`,
+      title: `SBT Chương ${sec.chapter} — ${sec.subtopic}`,
+      subtitle: `${qs.length} câu hỏi chuẩn sách bài tập`,
+      durationMinutes: Math.max(20, Math.ceil(qs.length * 1.5)),
+      language: 'vi',
+      sourceNote: `${sec.chapterTitle} • ${sec.subtopic}`,
+      questions: qs,
+    });
+  };
+
+  const handleStartChapterPractice = (ch: 4 | 5 | 6 | 7 | 8) => {
+    const exam = SBT_CHAPTER_EXAMS.find((e) => e.id === `sbt-ch${ch}`);
+    if (exam) setActiveSbtSession(exam);
+  };
+
+  if (activeSbtSession) {
+    return (
+      <ExamSession
+        exam={activeSbtSession}
+        mode="practice"
+        bookmarkedIds={bookmarkedIds}
+        onToggleBookmark={onToggleBookmark}
+        onQuestionAnsweredCorrectly={(q) => {
+          if (q.sbtKey) onSetSbtBulk([q.sbtKey], true);
+        }}
+        onFinish={(attempt, wrongIds, correctIds) => {
+          onRecordAttempt(attempt, wrongIds, correctIds);
+          if (correctIds.length > 0) {
+            const correctSet = new Set(correctIds);
+            const keys = activeSbtSession.questions
+              .filter((q) => correctSet.has(q.id) && q.sbtKey)
+              .map((q) => q.sbtKey as string);
+            if (keys.length > 0) onSetSbtBulk(keys, true);
+          }
+        }}
+        onExit={() => setActiveSbtSession(null)}
+      />
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -567,32 +627,50 @@ export const RoadmapView: React.FC<Props> = ({
           </div>
 
           {/* Chapter Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setChapterFilter('all')}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                chapterFilter === 'all'
-                  ? 'border-amber-800 bg-amber-800 text-white dark:border-amber-500 dark:bg-amber-600'
-                  : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
-              }`}
-            >
-              Tất cả Chương 4–8 ({TOTAL_SBT_PROBLEMS})
-            </button>
-            {([4, 5, 6, 7, 8] as const).map((ch) => (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                key={ch}
                 type="button"
-                onClick={() => setChapterFilter(ch)}
+                onClick={() => setChapterFilter('all')}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                  chapterFilter === ch
+                  chapterFilter === 'all'
                     ? 'border-amber-800 bg-amber-800 text-white dark:border-amber-500 dark:bg-amber-600'
                     : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
                 }`}
               >
-                Chương {ch}
+                Tất cả Chương 4–8 ({TOTAL_SBT_PROBLEMS})
               </button>
-            ))}
+              {([4, 5, 6, 7, 8] as const).map((ch) => (
+                <button
+                  key={ch}
+                  type="button"
+                  onClick={() => setChapterFilter(ch)}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                    chapterFilter === ch
+                      ? 'border-amber-800 bg-amber-800 text-white dark:border-amber-500 dark:bg-amber-600'
+                      : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
+                  }`}
+                >
+                  Chương {ch}
+                </button>
+              ))}
+            </div>
+
+            {chapterFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => handleStartChapterPractice(chapterFilter)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-800 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500"
+              >
+                <Play className="h-3.5 w-3.5" />
+                Luyện cả Chương {chapterFilter}
+              </button>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-sky-200/80 bg-sky-50/70 px-3.5 py-2 text-xs text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-200">
+            Bấm vào bất kỳ số bài nào bên dưới để mở đề &amp; làm trắc nghiệm trực tiếp trên web —
+            làm đúng tự động tick xanh!
           </div>
 
           {/* SBT Sections */}
@@ -644,6 +722,14 @@ export const RoadmapView: React.FC<Props> = ({
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
+                        onClick={() => handleStartSectionPractice(sec)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-amber-800 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500"
+                      >
+                        <Play className="h-3.5 w-3.5" />
+                        Luyện nhóm này ({sec.problems.length} câu)
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => onSetSbtBulk(keys, true)}
                         disabled={allDone}
                         className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
@@ -688,12 +774,12 @@ export const RoadmapView: React.FC<Props> = ({
                         const key = SBT_PROBLEM_KEY(sec.chapter, num);
                         const checked = completedSbtSet.has(key);
                         return (
-                          <button
+                            <button
                             key={key}
                             type="button"
-                            onClick={() => onToggleSbtProblem(key)}
+                            onClick={() => setModalTarget({ section: sec, key })}
                             aria-pressed={checked}
-                            title={`Chương ${sec.chapter} - Bài ${num}`}
+                            title={`Mở Chương ${sec.chapter} - Bài ${num}`}
                             className={`inline-flex min-w-[3.1rem] items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold transition ${
                               checked
                                 ? 'border-emerald-500 bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 dark:border-emerald-600 dark:bg-emerald-600'
@@ -712,6 +798,19 @@ export const RoadmapView: React.FC<Props> = ({
             })}
           </div>
         </div>
+      )}
+
+      {modalTarget && (
+        <SbtQuestionModal
+          section={modalTarget.section}
+          initialKey={modalTarget.key}
+          questionsByKey={SBT_QUESTIONS_BY_KEY}
+          completedSbtSet={completedSbtSet}
+          bookmarkedIds={bookmarkedIds}
+          onToggleBookmark={onToggleBookmark}
+          onMarkSbtDone={(key, done) => onSetSbtBulk([key], done)}
+          onClose={() => setModalTarget(null)}
+        />
       )}
     </div>
   );

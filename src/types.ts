@@ -124,6 +124,16 @@ export interface Question {
   correctIndex: 0 | 1 | 2 | 3;
   explanation: string;
   diagramKey?: 'hk251-q5' | 'hk241-q29' | 'hk221-q12' | 'hk221-q25' | 'stirling';
+  imageUrl?: string;
+  sbtKey?: string;
+  figureCaption?: string;
+}
+
+export interface SbtQuestion extends Question {
+  sbtKey: string;
+  chapter: 4 | 5 | 6 | 7 | 8;
+  figureRef?: string;
+  sourcePdfPage?: number;
 }
 
 export interface ExamSet {
