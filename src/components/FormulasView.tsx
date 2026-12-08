@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, AlertTriangle, Lightbulb, BookOpen } from 'lucide-react';
+import { Search, AlertTriangle, Lightbulb, BookOpen, Printer } from 'lucide-react';
 import { TopicId } from '../types';
 import { FORMULAS, THEORY_TRAPS } from '../data/formulas';
 import { TOPIC_META } from '../data/constants';
@@ -38,7 +38,7 @@ export const FormulasView: React.FC = () => {
   }, [topicFilter, query]);
 
   return (
-    <div className="space-y-5">
+    <div className="no-print space-y-5">
       {/* Header & Controls */}
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:flex-row sm:items-center dark:border-stone-800 dark:bg-stone-900">
         <div>
@@ -50,7 +50,22 @@ export const FormulasView: React.FC = () => {
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col items-start sm:items-end">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-800 bg-amber-800 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 dark:border-amber-500 dark:bg-amber-600 dark:hover:bg-amber-500"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              In Tờ Công Thức A4 (PDF)
+            </button>
+            <span className="mt-1 text-[11px] font-medium text-stone-500 dark:text-stone-400">
+              Lưu PDF • Khổ A4
+            </span>
+          </div>
+
+          <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800">
           <button
             onClick={() => setSection('formulas')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
@@ -73,6 +88,7 @@ export const FormulasView: React.FC = () => {
             <AlertTriangle className="h-3.5 w-3.5" />
             Bẫy lý thuyết ({THEORY_TRAPS.length})
           </button>
+        </div>
         </div>
       </div>
 

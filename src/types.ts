@@ -1,6 +1,91 @@
 export type TopicId = 'thermo' | 'electrostatics' | 'magnetism';
 
-export type NavTab = 'dashboard' | 'formulas' | 'exams' | 'studyhub' | 'flashcards' | 'calculator';
+export type NavTab =
+  | 'dashboard'
+  | 'roadmap'
+  | 'oisp'
+  | 'formulas'
+  | 'exams'
+  | 'studyhub'
+  | 'flashcards'
+  | 'calculator';
+
+export type RoadmapTier = 'tier1' | 'tier2' | 'tier3';
+
+export interface RoadmapTask {
+  id: string;
+  title: string;
+  detail: string;
+  targetTab?: NavTab;
+  sbtRef?: string;
+  audience: 'all' | 'vi' | 'oisp';
+}
+
+export interface RoadmapDay {
+  day: number;
+  tier: RoadmapTier;
+  title: string;
+  goal: string;
+  estHours: string;
+  tasks: RoadmapTask[];
+}
+
+export interface SbtSection {
+  id: string;
+  chapter: 4 | 5 | 6 | 7 | 8;
+  chapterTitle: string;
+  topic: TopicId;
+  subtopic: string;
+  rawRangeText: string;
+  problems: number[];
+}
+
+export interface DriveResource {
+  id: string;
+  category: 'sbt' | 'finals' | 'oisp' | 'slides';
+  title: string;
+  description: string;
+  url: string;
+  badge: string;
+  isFolder?: boolean;
+}
+
+export interface OispKeyword {
+  term: string;
+  vi: string;
+  symbol?: string;
+  note?: string;
+}
+
+export interface OispTranslationItem {
+  id: string;
+  topic: TopicId;
+  source: string;
+  enText: string;
+  keywords: OispKeyword[];
+  viTranslation: string;
+  given: string[];
+  find: string;
+  keyFormulaLatex: string;
+}
+
+export interface OispGlossaryEntry {
+  id: string;
+  topic: TopicId;
+  en: string;
+  vi: string;
+  symbol?: string;
+  trap?: string;
+}
+
+export interface OispConfusablePair {
+  id: string;
+  leftEn: string;
+  leftVi: string;
+  rightEn: string;
+  rightVi: string;
+  examTrapNote: string;
+}
 
 export interface ConstantItem {
   symbol: string;
@@ -78,4 +163,7 @@ export interface UserProgress {
   bookmarkedQuestionIds: string[];
   masteredFlashcardIds: string[];
   examDateIso: string;
+  completedRoadmapIds: string[];
+  completedSbtIds: string[];
+  oispBestQuizScore: number;
 }

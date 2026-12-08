@@ -82,3 +82,53 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(140, 59, 15, 0.45);
 }
+
+/* Print Styles for A4 Formula Cheat Sheet */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 9mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #printable-cheatsheet {
+    display: block !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  #printable-cheatsheet * {
+    color: #000 !important;
+  }
+
+  #printable-cheatsheet .katex {
+    font-size: 0.84em !important;
+  }
+
+  #printable-cheatsheet .katex-display {
+    margin: 0.15rem 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  #printable-cheatsheet .print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #printable-cheatsheet .print-section-title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

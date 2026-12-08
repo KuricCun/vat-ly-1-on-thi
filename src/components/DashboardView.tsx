@@ -10,11 +10,16 @@ import {
   ArrowRight,
   Flame,
   RotateCcw,
+  Map,
+  Languages,
+  ListChecks,
 } from 'lucide-react';
 import { NavTab, TopicId, UserProgress } from '../types';
 import { TOPIC_META } from '../data/constants';
 import { ALL_QUESTIONS } from '../data/exams';
 import { FLASHCARDS } from '../data/flashcards';
+import { TOTAL_ROADMAP_TASKS } from '../data/roadmap';
+import { TOTAL_SBT_PROBLEMS } from '../data/sbtChecklist';
 
 interface Props {
   progress: UserProgress;
@@ -57,6 +62,14 @@ export const DashboardView: React.FC<Props> = ({
   });
 
   const flashcardPct = Math.round((progress.masteredFlashcardIds.length / FLASHCARDS.length) * 100);
+  const roadmapPct =
+    TOTAL_ROADMAP_TASKS > 0
+      ? Math.min(100, Math.round((progress.completedRoadmapIds.length / TOTAL_ROADMAP_TASKS) * 100))
+      : 0;
+  const sbtPct =
+    TOTAL_SBT_PROBLEMS > 0
+      ? Math.min(100, Math.round((progress.completedSbtIds.length / TOTAL_SBT_PROBLEMS) * 100))
+      : 0;
 
   return (
     <div className="space-y-6">
@@ -76,7 +89,7 @@ export const DashboardView: React.FC<Props> = ({
               HK241, HK221–HK191, BKEL Quiz &amp; Physics A1) kèm lời giải chi tiết KaTeX, chuỗi
               video bài giảng YouTube, 6 bài tự luận mẫu cô Miền &amp; sổ tay công thức 3 chương.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-2.5">
               <button
                 onClick={() => onNavigate('exams')}
                 className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-stone-950 transition hover:bg-amber-300"
@@ -91,6 +104,20 @@ export const DashboardView: React.FC<Props> = ({
               >
                 <BookOpen className="h-4 w-4" />
                 Sổ Tay Công Thức
+              </button>
+              <button
+                onClick={() => onNavigate('roadmap')}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-200/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <Map className="h-4 w-4" />
+                Lộ trình 7 ngày (6–8đ)
+              </button>
+              <button
+                onClick={() => onNavigate('oisp')}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-200/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <Languages className="h-4 w-4" />
+                Luyện dịch OISP
               </button>
             </div>
           </div>
@@ -118,6 +145,71 @@ export const DashboardView: React.FC<Props> = ({
             </label>
           </div>
         </div>
+      </section>
+
+      {/* Roadmap & SBT Progress Strip */}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => onNavigate('roadmap')}
+          className="group rounded-xl border border-stone-200 bg-white p-4 text-left transition hover:border-amber-400 hover:shadow-xs dark:border-stone-800 dark:bg-stone-900 dark:hover:border-amber-700"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="flex items-center gap-1.5 font-semibold text-stone-700 dark:text-stone-300">
+              <Map className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+              Lộ trình 7 ngày 6–8đ
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-amber-800 group-hover:translate-x-0.5 transition dark:text-amber-400">
+              Mở lộ trình
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline justify-between">
+            <span className="font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
+              {progress.completedRoadmapIds.length}/{TOTAL_ROADMAP_TASKS} mục
+            </span>
+            <span className="font-mono text-xs font-bold text-amber-800 dark:text-amber-400">
+              {roadmapPct}%
+            </span>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+            <div
+              className="h-full rounded-full bg-amber-700 transition-all dark:bg-amber-500"
+              style={{ width: `${roadmapPct}%` }}
+            />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('roadmap')}
+          className="group rounded-xl border border-stone-200 bg-white p-4 text-left transition hover:border-emerald-400 hover:shadow-xs dark:border-stone-800 dark:bg-stone-900 dark:hover:border-emerald-700"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="flex items-center gap-1.5 font-semibold text-stone-700 dark:text-stone-300">
+              <ListChecks className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              Checklist SBT A1 (Ch. 4–8)
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 group-hover:translate-x-0.5 transition dark:text-emerald-400">
+              Mở checklist
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline justify-between">
+            <span className="font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
+              {progress.completedSbtIds.length}/{TOTAL_SBT_PROBLEMS} bài
+            </span>
+            <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+              {sbtPct}%
+            </span>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+            <div
+              className="h-full rounded-full bg-emerald-600 transition-all dark:bg-emerald-500"
+              style={{ width: `${sbtPct}%` }}
+            />
+          </div>
+        </button>
       </section>
 
       {/* Quick Stats */}
@@ -186,6 +278,71 @@ export const DashboardView: React.FC<Props> = ({
             />
           </div>
         </div>
+      </section>
+
+      {/* Roadmap & SBT Progress Strip */}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => onNavigate('roadmap')}
+          className="group rounded-xl border border-stone-200 bg-white p-4 text-left transition hover:border-amber-400 hover:shadow-xs dark:border-stone-800 dark:bg-stone-900 dark:hover:border-amber-700"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="flex items-center gap-1.5 font-semibold text-stone-700 dark:text-stone-300">
+              <Map className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+              Lộ trình 7 ngày 6–8đ
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-amber-800 group-hover:translate-x-0.5 transition dark:text-amber-400">
+              Mở lộ trình
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline justify-between">
+            <span className="font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
+              {progress.completedRoadmapIds.length}/{TOTAL_ROADMAP_TASKS} mục
+            </span>
+            <span className="font-mono text-xs font-bold text-amber-800 dark:text-amber-400">
+              {roadmapPct}%
+            </span>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+            <div
+              className="h-full rounded-full bg-amber-700 transition-all dark:bg-amber-500"
+              style={{ width: `${roadmapPct}%` }}
+            />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('roadmap')}
+          className="group rounded-xl border border-stone-200 bg-white p-4 text-left transition hover:border-emerald-400 hover:shadow-xs dark:border-stone-800 dark:bg-stone-900 dark:hover:border-emerald-700"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="flex items-center gap-1.5 font-semibold text-stone-700 dark:text-stone-300">
+              <ListChecks className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              Checklist SBT A1 (Ch. 4–8)
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 group-hover:translate-x-0.5 transition dark:text-emerald-400">
+              Mở checklist
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline justify-between">
+            <span className="font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
+              {progress.completedSbtIds.length}/{TOTAL_SBT_PROBLEMS} bài
+            </span>
+            <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+              {sbtPct}%
+            </span>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+            <div
+              className="h-full rounded-full bg-emerald-600 transition-all dark:bg-emerald-500"
+              style={{ width: `${sbtPct}%` }}
+            />
+          </div>
+        </button>
       </section>
 
       {/* 3 Core Chapters Breakdown + Study Plan */}
@@ -272,6 +429,33 @@ export const DashboardView: React.FC<Props> = ({
           </div>
 
           <div className="mt-5 space-y-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+            <button
+              onClick={() => onNavigate('roadmap')}
+              className="flex w-full items-center justify-between rounded-lg border border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
+            >
+              <span className="flex items-center gap-2">
+                <Map className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                Lộ trình 7 ngày &amp; SBT A1
+              </span>
+              <ArrowRight className="h-4 w-4 text-stone-400" />
+            </button>
+            <button
+              onClick={() => onNavigate('oisp')}
+              className="flex w-full items-center justify-between rounded-lg border border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
+            >
+              <span className="flex items-center gap-2">
+                <Languages className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                <span>Luyện dịch đề &amp; Mini-Quiz OISP</span>
+              </span>
+              <span className="flex items-center gap-2">
+                {progress.oispBestQuizScore > 0 && (
+                  <span className="rounded bg-sky-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                    Kỷ lục: {progress.oispBestQuizScore}đ
+                  </span>
+                )}
+                <ArrowRight className="h-4 w-4 text-stone-400" />
+              </span>
+            </button>
             <button
               onClick={() => onNavigate('flashcards')}
               className="flex w-full items-center justify-between rounded-lg border border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"

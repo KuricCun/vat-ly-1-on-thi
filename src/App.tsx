@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
   LayoutDashboard,
+  Map,
+  Languages,
   BookOpen,
   ClipboardCheck,
   Layers,
@@ -13,19 +15,24 @@ import {
 import { NavTab } from './types';
 import { useProgress } from './hooks/useProgress';
 import { DashboardView } from './components/DashboardView';
+import { RoadmapView } from './components/RoadmapView';
+import { OispView } from './components/OispView';
 import { FormulasView } from './components/FormulasView';
 import { ExamView } from './components/ExamView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { CalculatorView } from './components/CalculatorView';
 import { StudyHubView } from './components/StudyHubView';
 import { ConstantsModal } from './components/ConstantsModal';
+import { PrintableCheatSheet } from './components/PrintableCheatSheet';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] =
   [
     { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
-    { id: 'formulas', label: 'Công thức & Bẫy', icon: BookOpen },
-    { id: 'exams', label: 'Luyện đề thi', icon: ClipboardCheck },
-    { id: 'studyhub', label: 'Video & Tự luận', icon: Youtube },
+    { id: 'roadmap', label: 'Lộ trình & SBT', icon: Map },
+    { id: 'oisp', label: 'Dịch đề OISP', icon: Languages },
+    { id: 'formulas', label: 'Công thức', icon: BookOpen },
+    { id: 'exams', label: 'Luyện đề', icon: ClipboardCheck },
+    { id: 'studyhub', label: 'Tài liệu & Video', icon: Youtube },
     { id: 'flashcards', label: 'Flashcards', icon: Layers },
     { id: 'calculator', label: 'Máy tính', icon: Calculator },
   ];
@@ -48,6 +55,10 @@ export function App() {
     toggleBookmark,
     toggleMasteredFlashcard,
     setExamDate,
+    toggleRoadmapTask,
+    toggleSbtProblem,
+    setSbtProblemsBulk,
+    recordOispQuizScore,
     resetProgress,
   } = useProgress();
 
@@ -64,8 +75,9 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-md dark:border-stone-800 dark:bg-stone-950/90">
+      <div className="no-print">
+        {/* Sticky Top Header */}
+        <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-md dark:border-stone-800 dark:bg-stone-950/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           {/* Brand */}
           <button
@@ -86,20 +98,20 @@ export function App() {
           </button>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 xl:flex">
             {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const active = activeTab === id;
               return (
                 <button
                   key={id}
                   onClick={() => setActiveTab(id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
                     active
                       ? 'bg-amber-900/10 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300'
                       : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 shrink-0" />
                   {label}
                 </button>
               );
@@ -125,10 +137,10 @@ export function App() {
           </div>
         </div>
 
-        {/* Mobile Bottom/Sub Navigation */}
+        {/* Mobile / Tablet Sub Navigation */}
         <nav
           aria-label="Điều hướng di động"
-          className="flex overflow-x-auto border-t border-stone-100 px-2 py-1.5 md:hidden dark:border-stone-800"
+          className="flex overflow-x-auto border-t border-stone-100 px-2 py-1.5 xl:hidden dark:border-stone-800"
         >
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const active = activeTab === id;
@@ -164,6 +176,22 @@ export function App() {
             onResetProgress={resetProgress}
           />
         )}
+        {activeTab === 'roadmap' && (
+          <RoadmapView
+            completedRoadmapIds={progress.completedRoadmapIds}
+            completedSbtIds={progress.completedSbtIds}
+            onToggleRoadmapTask={toggleRoadmapTask}
+            onToggleSbtProblem={toggleSbtProblem}
+            onSetSbtBulk={setSbtProblemsBulk}
+            onNavigate={setActiveTab}
+          />
+        )}
+        {activeTab === 'oisp' && (
+          <OispView
+            bestQuizScore={progress.oispBestQuizScore}
+            onRecordQuizScore={recordOispQuizScore}
+          />
+        )}
         {activeTab === 'formulas' && <FormulasView />}
         {activeTab === 'exams' && (
           <ExamView
@@ -184,13 +212,16 @@ export function App() {
         {activeTab === 'calculator' && <CalculatorView />}
       </main>
 
-      {/* Footer */}
-      <footer className="mt-10 border-t border-stone-200/80 py-6 text-center text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
-        Vật Lý 1 Master • Dữ liệu tham khảo từ Tuyển tập 23 Đề Thi Cuối Kỳ Vật Lý 1 (HCMUT CNCP) •
-        Chúc bạn ôn thi hiệu quả và đạt điểm A!
-      </footer>
+        {/* Footer */}
+        <footer className="mt-10 border-t border-stone-200/80 py-6 text-center text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
+          Vật Lý 1 Master • Dữ liệu tham khảo từ Tuyển tập 23 Đề Thi Cuối Kỳ Vật Lý 1 (HCMUT CNCP) •
+          Chúc bạn ôn thi hiệu quả và đạt điểm A!
+        </footer>
 
-      <ConstantsModal isOpen={constantsOpen} onClose={() => setConstantsOpen(false)} />
+        <ConstantsModal isOpen={constantsOpen} onClose={() => setConstantsOpen(false)} />
+      </div>
+
+      <PrintableCheatSheet />
     </div>
   );
 }

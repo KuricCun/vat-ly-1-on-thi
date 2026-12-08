@@ -15,6 +15,9 @@ const INITIAL_PROGRESS: UserProgress = {
   bookmarkedQuestionIds: [],
   masteredFlashcardIds: [],
   examDateIso: defaultExamDate(),
+  completedRoadmapIds: [],
+  completedSbtIds: [],
+  oispBestQuizScore: 0,
 };
 
 export function useProgress() {
@@ -22,7 +25,17 @@ export function useProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return INITIAL_PROGRESS;
-      return { ...INITIAL_PROGRESS, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      return {
+        ...INITIAL_PROGRESS,
+        ...parsed,
+        completedRoadmapIds: Array.isArray(parsed.completedRoadmapIds)
+          ? parsed.completedRoadmapIds
+          : [],
+        completedSbtIds: Array.isArray(parsed.completedSbtIds) ? parsed.completedSbtIds : [],
+        oispBestQuizScore:
+          typeof parsed.oispBestQuizScore === 'number' ? parsed.oispBestQuizScore : 0,
+      };
     } catch {
       return INITIAL_PROGRESS;
     }
@@ -80,6 +93,50 @@ export function useProgress() {
     setProgress((prev) => ({ ...prev, examDateIso: dateIso }));
   }, []);
 
+  const toggleRoadmapTask = useCallback((taskId: string) => {
+    setProgress((prev) => {
+      const exists = prev.completedRoadmapIds.includes(taskId);
+      return {
+        ...prev,
+        completedRoadmapIds: exists
+          ? prev.completedRoadmapIds.filter((id) => id !== taskId)
+          : [...prev.completedRoadmapIds, taskId],
+      };
+    });
+  }, []);
+
+  const toggleSbtProblem = useCallback((problemKey: string) => {
+    setProgress((prev) => {
+      const exists = prev.completedSbtIds.includes(problemKey);
+      return {
+        ...prev,
+        completedSbtIds: exists
+          ? prev.completedSbtIds.filter((id) => id !== problemKey)
+          : [...prev.completedSbtIds, problemKey],
+      };
+    });
+  }, []);
+
+  const setSbtProblemsBulk = useCallback((problemKeys: string[], markDone: boolean) => {
+    setProgress((prev) => {
+      const set = new Set(prev.completedSbtIds);
+      problemKeys.forEach((key) => {
+        if (markDone) {
+          set.add(key);
+        } else {
+          set.delete(key);
+        }
+      });
+      return { ...prev, completedSbtIds: Array.from(set) };
+    });
+  }, []);
+
+  const recordOispQuizScore = useCallback((score: number) => {
+    setProgress((prev) =>
+      score > prev.oispBestQuizScore ? { ...prev, oispBestQuizScore: score } : prev
+    );
+  }, []);
+
   const resetProgress = useCallback(() => {
     setProgress(INITIAL_PROGRESS);
   }, []);
@@ -90,6 +147,10 @@ export function useProgress() {
     toggleBookmark,
     toggleMasteredFlashcard,
     setExamDate,
+    toggleRoadmapTask,
+    toggleSbtProblem,
+    setSbtProblemsBulk,
+    recordOispQuizScore,
     resetProgress,
   };
 }

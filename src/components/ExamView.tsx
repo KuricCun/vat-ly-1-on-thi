@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Clock,
   Play,
@@ -7,11 +7,51 @@ import {
   Bookmark,
   Globe,
   Filter,
+  Zap,
+  Shuffle,
 } from 'lucide-react';
-import { ExamAttempt, ExamSet, TopicId, UserProgress } from '../types';
+import { ExamAttempt, ExamSet, Question, TopicId, UserProgress } from '../types';
 import { ALL_EXAMS, ALL_QUESTIONS } from '../data/exams';
 import { TOPIC_META } from '../data/constants';
 import { ExamSession } from './ExamSession';
+
+type SprintLanguageFilter = 'all' | 'vi' | 'en';
+
+const TOPICS: TopicId[] = ['thermo', 'electrostatics', 'magnetism'];
+
+function fisherYatesShuffle<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildQuickSprintQuestions(
+  pool: Question[],
+  targetTotal = 15,
+  perTopicTarget = 5
+): Question[] {
+  const selectedIds = new Set<string>();
+  const picked: Question[] = [];
+
+  for (const topic of TOPICS) {
+    const topicQs = fisherYatesShuffle(pool.filter((q) => q.topic === topic));
+    const slice = topicQs.slice(0, perTopicTarget);
+    for (const q of slice) {
+      selectedIds.add(q.id);
+      picked.push(q);
+    }
+  }
+
+  if (picked.length < targetTotal) {
+    const remaining = fisherYatesShuffle(pool.filter((q) => !selectedIds.has(q.id)));
+    picked.push(...remaining.slice(0, targetTotal - picked.length));
+  }
+
+  return fisherYatesShuffle(picked);
+}
 
 interface Props {
   progress: UserProgress;
@@ -28,31 +68,69 @@ export const ExamView: React.FC<Props> = ({
   onToggleBookmark,
   onRecordAttempt,
 }) => {
+  const [sprintLang, setSprintLang] = useState<SprintLanguageFilter>('all');
   const [activeSession, setActiveSession] = useState<{
     exam: ExamSet;
     mode: 'exam' | 'practice';
   } | null>(null);
 
+  const sprintPool = useMemo(() => {
+    if (sprintLang === 'all') return ALL_QUESTIONS;
+    return ALL_EXAMS.filter((exam) => exam.language === sprintLang).flatMap(
+      (exam) => exam.questions
+    );
+  }, [sprintLang]);
+
   const startCustomSet = (
     id: string,
     title: string,
     questions: ExamSet['questions'],
-    mode: 'exam' | 'practice'
+    mode: 'exam' | 'practice',
+    options?: {
+      code?: string;
+      durationMinutes?: number;
+      language?: 'vi' | 'en';
+      subtitle?: string;
+      sourceNote?: string;
+    }
   ) => {
     if (questions.length === 0) return;
     setActiveSession({
       mode,
       exam: {
         id,
-        code: 'CUSTOM',
+        code: options?.code ?? 'CUSTOM',
         title,
-        subtitle: `${questions.length} câu hỏi`,
-        durationMinutes: Math.max(15, Math.ceil(questions.length * 2.2)),
-        language: 'vi',
-        sourceNote: 'Bộ đề tự tạo từ ngân hàng HCMUT',
+        subtitle: options?.subtitle ?? `${questions.length} câu hỏi`,
+        durationMinutes: options?.durationMinutes ?? Math.max(15, Math.ceil(questions.length * 2.2)),
+        language: options?.language ?? 'vi',
+        sourceNote: options?.sourceNote ?? 'Bộ đề tự tạo từ ngân hàng HCMUT',
         questions,
       },
     });
+  };
+
+  const handleStartQuickSprint = (mode: 'exam' | 'practice') => {
+    const selected = buildQuickSprintQuestions(sprintPool, 15, 5);
+    const langLabel =
+      sprintLang === 'all'
+        ? 'Tất cả 140 câu'
+        : sprintLang === 'vi'
+          ? 'Đại trà (VI)'
+          : 'OISP (EN)';
+    startCustomSet(
+      `quick-sprint-${sprintLang}`,
+      mode === 'exam' ? 'Thi nhanh 15 phút (Quick Sprint)' : 'Luyện nhanh 15 câu (Quick Sprint)',
+      selected,
+      mode,
+      {
+        code: 'SPRINT-15',
+        durationMinutes: 15,
+        language: sprintLang === 'en' ? 'en' : 'vi',
+        subtitle: `15 câu trộn ngẫu nhiên (${langLabel}) • Nhiệt – Điện – Từ`,
+        sourceNote: `Quick Sprint 15 câu từ nguồn ${langLabel}`,
+      }
+    );
   };
 
   useEffect(() => {
@@ -92,6 +170,79 @@ export const ExamView: React.FC<Props> = ({
           để xem đáp án &amp; lời giải chi tiết ngay sau từng câu.
         </p>
       </div>
+
+      {/* Quick Sprint 15-Minute Card */}
+      <section className="rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 via-white to-orange-50/70 p-5 shadow-xs dark:border-amber-800/70 dark:from-amber-950/40 dark:via-stone-900 dark:to-stone-900">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-800 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white dark:bg-amber-600">
+                <Zap className="h-3 w-3" />
+                QUICK SPRINT
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-900 dark:text-amber-300">
+                <Shuffle className="h-3.5 w-3.5" />5 Nhiệt + 5 Điện + 5 Từ
+              </span>
+            </div>
+
+            <h2 className="text-lg font-extrabold text-stone-900 dark:text-stone-100">
+              Thi nhanh 15 phút (Quick Sprint)
+            </h2>
+            <p className="max-w-2xl text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+              Bốc ngẫu nhiên 15 câu hỏi cân đối 3 chuyên đề (tối đa 5 câu/chủ đề và tự bù đủ 15 câu
+              từ ngân hàng đã chọn) để rèn tốc độ 1 phút/câu trước giờ thi.
+            </p>
+
+            {/* Language Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {(
+                [
+                  { id: 'all', label: `Tất cả ${ALL_QUESTIONS.length} câu` },
+                  { id: 'vi', label: 'Đại trà (VI)' },
+                  { id: 'en', label: 'OISP (EN)' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSprintLang(opt.id)}
+                  className={`rounded-lg border px-3 py-1 text-xs font-semibold transition ${
+                    sprintLang === opt.id
+                      ? 'border-amber-800 bg-amber-800 text-white dark:border-amber-500 dark:bg-amber-600'
+                      : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+              <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                Nguồn hiện tại: {sprintPool.length} câu
+              </span>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
+            <button
+              type="button"
+              disabled={sprintPool.length === 0}
+              onClick={() => handleStartQuickSprint('exam')}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-800 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50 dark:bg-amber-600 dark:hover:bg-amber-500"
+            >
+              <Play className="h-3.5 w-3.5" />
+              Bắt đầu Thi 15p
+            </button>
+            <button
+              type="button"
+              disabled={sprintPool.length === 0}
+              onClick={() => handleStartQuickSprint('practice')}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-stone-800 transition hover:bg-stone-50 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
+            >
+              <BookOpenCheck className="h-3.5 w-3.5" />
+              Luyện nhanh 15 câu
+            </button>
+          </div>
+        </div>
+      </section>
 
       {/* Main Exams Grid */}
       <section className="space-y-3">
