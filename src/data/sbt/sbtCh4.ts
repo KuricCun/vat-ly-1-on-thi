@@ -19,40 +19,6 @@ export const SBT_CH4_QUESTIONS: SbtQuestion[] = [
       'Với một khối khí xác định (số mol $n$ và khối lượng đã cố định), trạng thái của khối khí được đặc trưng bởi ba thông số trạng thái: áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$. Đáp án chuẩn SBT: **D**.',
   },
   {
-    id: 'sbt-ch4-3',
-    sbtKey: 'ch4-3',
-    chapter: 4,
-    number: 3,
-    topic: 'thermo',
-    text: 'Hằng số khí lý tưởng $R$ có giá trị bằng:',
-    options: [
-      'Tích áp suất và thể tích của một mol khí ở $0^\\circ\\text{C}$.',
-      'Tích áp suất và thể tích chia cho số mol khí ở $0^\\circ\\text{C}$.',
-      'Tích áp suất và thể tích của một mol khí ở nhiệt độ bất kỳ chia cho nhiệt độ đó.',
-      'Tích áp suất và thể tích của một mol khí ở nhiệt độ bất kỳ.',
-    ],
-    correctIndex: 2,
-    explanation:
-      'Từ phương trình Clapeyron–Mendeleev $pV = nRT$, xét $n = 1\\text{ mol}$ khí lý tưởng ở nhiệt độ tuyệt đối $T$ bất kỳ ta có $R = \\dfrac{pV}{T}$. Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch4-5',
-    sbtKey: 'ch4-5',
-    chapter: 4,
-    number: 5,
-    topic: 'thermo',
-    text: 'Chọn câu **đúng**? Khi nén đẳng nhiệt thì số phân tử trong một đơn vị thể tích sẽ:',
-    options: [
-      'Tăng tỉ lệ thuận với áp suất.',
-      'Không đổi.',
-      'Giảm tỉ lệ nghịch với áp suất.',
-      'Tăng tỉ lệ với bình phương áp suất.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Từ công thức $p = n_0 k_B T$, khi nén đẳng nhiệt ($T = \\text{const}$) thì mật độ phân tử $n_0 = \\dfrac{N}{V} = \\dfrac{p}{k_B T}$ tăng tỉ lệ thuận với áp suất $p$. Đáp án chuẩn SBT: **A**.',
-  },
-  {
     id: 'sbt-ch4-6',
     sbtKey: 'ch4-6',
     chapter: 4,
@@ -68,23 +34,6 @@ export const SBT_CH4_QUESTIONS: SbtQuestion[] = [
     correctIndex: 2,
     explanation:
       'Theo định luật Gay-Lussac, trong quá trình đẳng áp của một lượng khí xác định, $\\dfrac{V}{T} = \\text{const}$, tức là khi nhiệt độ tăng thì thể tích tăng tỉ lệ thuận với nhiệt độ tuyệt đối $T$. Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch4-7',
-    sbtKey: 'ch4-7',
-    chapter: 4,
-    number: 7,
-    topic: 'thermo',
-    text: 'Khi làm nóng một lượng khí có thể tích không đổi thì:',
-    options: [
-      'Áp suất khí không đổi.',
-      'Số phân tử trong một đơn vị thể tích không đổi.',
-      'Số phân tử trong một đơn vị thể tích tăng tỉ lệ thuận với nhiệt độ.',
-      'Số phân tử trong một đơn vị thể tích giảm tỉ lệ nghịch với nhiệt độ.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Vì lượng khí xác định (tổng số phân tử $N$ không đổi) và thể tích $V$ không đổi nên mật độ phân tử $n_0 = \\dfrac{N}{V}$ không đổi. Đáp án chuẩn SBT: **B**.',
   },
   {
     id: 'sbt-ch4-12',
@@ -299,23 +248,6 @@ export const SBT_CH4_QUESTIONS: SbtQuestion[] = [
       'Khi nhiệt độ tăng, các phân tử khí chuyển động nhanh hơn nên va chạm lên thành bình mạnh hơn và thường xuyên hơn, làm tăng áp suất khí. Đáp án chuẩn SBT: **D**.',
   },
   {
-    id: 'sbt-ch4-46',
-    sbtKey: 'ch4-46',
-    chapter: 4,
-    number: 46,
-    topic: 'thermo',
-    text: 'Độ không tuyệt đối có thể được chỉ định như là nhiệt độ mà tại đó:',
-    options: [
-      'Nước bắt đầu đông đặc.',
-      'Tất cả các chất khí bắt đầu hóa lỏng.',
-      'Tất cả các chất lỏng bắt đầu hóa rắn.',
-      'Chuyển động phân tử trong một chất khí ở mức độ thấp nhất có thể được.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Theo thang nhiệt độ tuyệt đối Kelvin, độ không tuyệt đối ($0\\text{ K}$) ứng với trạng thái mà động năng chuyển động nhiệt của các phân tử đạt mức thấp nhất có thể được. Đáp án chuẩn SBT: **D**.',
-  },
-  {
     id: 'sbt-ch4-47',
     sbtKey: 'ch4-47',
     chapter: 4,
@@ -331,35 +263,6 @@ export const SBT_CH4_QUESTIONS: SbtQuestion[] = [
     correctIndex: 2,
     explanation:
       'Động năng tịnh tiến trung bình của phân tử chỉ phụ thuộc vào nhiệt độ ($\\overline{W}_đ = \\dfrac{3}{2} k_B T$), không phụ thuộc khối lượng phân tử. Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch4-48',
-    sbtKey: 'ch4-48',
-    chapter: 4,
-    number: 48,
-    topic: 'thermo',
-    text: 'Có bao nhiêu nguyên tử ôxi trong $1\\text{ gam}$ khí Oxi?',
-    options: ['$6{,}022\\cdot 10^{23}$', '$1{,}882\\cdot 10^{22}$', '$2{,}82\\cdot 10^{22}$', '$2{,}82\\cdot 10^{23}$'],
-    correctIndex: 1,
-    explanation:
-      'Với khí Oxi ($\\text{O}_2$, $M = 32\\text{ g/mol}$), số phân tử trong $1\\text{ g}$ là $N = \\dfrac{m}{M}N_A = \\dfrac{1}{32} \\cdot 6{,}022\\cdot 10^{23} \\approx 1{,}882\\cdot 10^{22}$. Đáp án chuẩn SBT: **B**.',
-  },
-  {
-    id: 'sbt-ch4-49',
-    sbtKey: 'ch4-49',
-    chapter: 4,
-    number: 49,
-    topic: 'thermo',
-    text: 'Có $1\\text{ g}$ khí Hiđrô được đựng trong bình có thể tích $4\\text{ lít}$. Mật độ phân tử của chất khí đó là:',
-    options: [
-      '$7{,}5\\cdot 10^{22}\\text{ m}^{-3}$.',
-      '$7{,}5\\cdot 10^{25}\\text{ m}^{-3}$.',
-      '$7{,}5\\cdot 10^{19}\\text{ m}^{-3}$.',
-      '$7{,}5\\cdot 10^{23}\\text{ m}^{-3}$.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Số phân tử khí $\\text{H}_2$ ($M = 2\\text{ g/mol}$): $N = \\dfrac{1}{2}\\cdot 6{,}022\\cdot 10^{23} \\approx 3{,}011\\cdot 10^{23}$. Với $V = 4\\cdot 10^{-3}\\text{ m}^3$, mật độ phân tử $n_0 = \\dfrac{N}{V} = \\dfrac{3{,}011\\cdot 10^{23}}{4\\cdot 10^{-3}} \\approx 7{,}5\\cdot 10^{25}\\text{ m}^{-3}$. Đáp án chuẩn SBT: **B**.',
   },
   {
     id: 'sbt-ch4-50',
@@ -435,56 +338,6 @@ export const SBT_CH4_QUESTIONS: SbtQuestion[] = [
     correctIndex: 1,
     explanation:
       'Theo định nghĩa nhiệt động lực học, nội năng của một vật là tổng động năng chuyển động nhiệt và thế năng tương tác của tất cả các phân tử cấu tạo nên vật. Đáp án chuẩn SBT: **B**.',
-  },
-  {
-    id: 'sbt-ch4-57',
-    sbtKey: 'ch4-57',
-    chapter: 4,
-    number: 57,
-    topic: 'thermo',
-    text: 'Chọn phát biểu **sai**:',
-    options: [
-      'Nhiệt độ tuyệt đối của một vật là số đo cường độ chuyển động hỗn loạn của các phân tử của vật.',
-      'Dưới cùng một áp suất và nhiệt độ, mọi chất khí đều có cùng một mật độ phân tử.',
-      'Bậc tự do của một vật là số tọa độ cần thiết để xác định vị trí vật đó trong không gian.',
-      'Nội năng của khí lý tưởng bằng tổng động năng của các phân tử.',
-    ],
-    correctIndex: 2,
-    explanation:
-      'Bậc tự do của một cơ hệ là số tọa độ **độc lập tối thiểu** cần thiết để xác định vị trí và cấu hình của hệ trong không gian (không chỉ là số tọa độ tùy ý xác định vị trí). Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch4-59',
-    sbtKey: 'ch4-59',
-    chapter: 4,
-    number: 59,
-    topic: 'thermo',
-    text: 'Một khối khí Heli có áp suất, thể tích và năng lần lượt là $p$, $V$ và $U$. Hệ thức nào sau đây là đúng?',
-    options: [
-      '$pV = \\dfrac{2U}{3}$.',
-      '$pV = \\dfrac{2U}{5}$.',
-      '$pV = \\dfrac{U}{4}$.',
-      '$pV = \\dfrac{U}{3}$.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Khí Heli là khí đơn nguyên tử có bậc tự do $i = 3$, nên nội năng $U = \\dfrac{3}{2} nRT = \\dfrac{3}{2} pV \\Rightarrow pV = \\dfrac{2U}{3}$. Đáp án chuẩn SBT: **A**.',
-  },
-  {
-    id: 'sbt-ch4-61',
-    sbtKey: 'ch4-61',
-    chapter: 4,
-    number: 61,
-    topic: 'thermo',
-    text: 'Cho $U$ là nội năng và $p$ là áp suất của khí lý tưởng. Quá trình biểu diễn trên đồ thị Hình 4.3 là quá trình nào?',
-    options: ['Đẳng tích.', 'Đẳng nhiệt.', 'Đẳng áp.', 'Đoạn nhiệt.'],
-    correctIndex: 1,
-    explanation:
-      'Trên Hình 4.3, nội năng $U$ không đổi khi áp suất $p$ thay đổi. Vì nội năng khí lý tưởng $U = \\dfrac{i}{2}nRT$ chỉ phụ thuộc vào nhiệt độ $T$, nên $U = \\text{const} \\Rightarrow T = \\text{const}$ (quá trình đẳng nhiệt). Đáp án chuẩn SBT: **B**.',
-    figureRef: 'Hình 4.3',
-    imageUrl: 'ch4-61.jpg',
-    figureCaption: 'Hình 4.3',
-    sourcePdfPage: 215,
   },
   {
     id: 'sbt-ch4-62',
@@ -644,30 +497,6 @@ export const SBT_CH4_QUESTIONS: SbtQuestion[] = [
     correctIndex: 3,
     explanation:
       'Bình thép có thể tích $V$ không đổi, $T_1 = 77 + 273 = 350\\text{ K}$, $T_2 = 22 + 273 = 295\\text{ K}$. Khối lượng khí còn lại: $m_2 = m_1 \\dfrac{p_2 T_1}{p_1 T_2} = 300 \\cdot \\dfrac{8{,}7\\cdot 10^5 \\cdot 350}{1{,}35\\cdot 10^6 \\cdot 295} \\approx 229{,}38\\text{ g}$. Khối lượng khí thoát ra: $\\Delta m = 300 - 229{,}38 \\approx 70{,}6\\text{ g} \\approx 70{,}7\\text{ g}$. Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch4-96',
-    sbtKey: 'ch4-96',
-    chapter: 4,
-    number: 96,
-    topic: 'thermo',
-    text: 'Một ống dài $L = 25\\text{ m}$ hở một đầu, chứa không khí ở áp suất khí quyển. Nó được nhúng theo phương thẳng đứng vào nước mát trong hồ đến khi nước dâng lên tới nửa ống. Coi nhiệt độ là không thay đổi tại mọi vị trí. Chiều dài phần ống ngập trong hồ là:',
-    options: ['$27{,}5\\text{ m}$.', '$2{,}5\\text{ m}$.', '$10\\text{ m}$.', '$22{,}5\\text{ m}$.'],
-    correctIndex: 3,
-    explanation:
-      'Đẳng nhiệt: khi cột khí bị nén còn $L/2 = 12{,}5\\text{ m}$, áp suất tăng gấp đôi: $p = 2p_0 = p_0 + \\rho g h \\Rightarrow \\rho g h = p_0 \\approx 10\\text{ m}$ nước, tức mực nước trong ống ở độ sâu $h = 10\\text{ m}$ dưới mặt hồ. Vậy chiều dài phần ống ngập trong hồ là $x = \\dfrac{L}{2} + h = 12{,}5 + 10 = 22{,}5\\text{ m}$. Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch4-104',
-    sbtKey: 'ch4-104',
-    chapter: 4,
-    number: 104,
-    topic: 'thermo',
-    text: 'Một cốc chứa khí ở điều kiện tiêu chuẩn, được đậy kín bằng một nắp đậy khối lượng $m$. Tiết diện của miệng cốc là $10\\text{ cm}^2$. Khi đun nóng không khí trong bình lên đến nhiệt độ $100^\\circ\\text{C}$ thì nắp cốc bị đẩy lên vừa hở miệng cốc và không khí nóng thoát ra ngoài. Biết áp suất khí quyển là $10^5\\text{ Pa}$. Khối lượng của nắp đậy là:',
-    options: ['$3{,}66\\text{ kg}$.', '$10\\text{ kg}$.', '$10\\text{ g}$.', '$3{,}66\\text{ g}$.'],
-    correctIndex: 0,
-    explanation:
-      'Ở điều kiện tiêu chuẩn $T_1 = 273\\text{ K}$, $p_1 = p_0 = 10^5\\text{ Pa}$. Đun nóng đẳng tích tới $T_2 = 373\\text{ K}$: $p_2 = p_1 \\dfrac{T_2}{T_1} = 10^5 \\cdot \\dfrac{373}{273}\\text{ Pa}$. Khi nắp vừa bị đẩy lên: $(p_2 - p_0)S = mg \\Rightarrow m = \\dfrac{10^5 (373/273 - 1) \\cdot 10^{-3}}{10} \\approx 3{,}66\\text{ kg}$. Đáp án chuẩn SBT: **A**.',
   },
   {
     id: 'sbt-ch4-110',

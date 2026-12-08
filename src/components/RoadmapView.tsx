@@ -19,9 +19,19 @@ import {
   Flame,
   Target,
   Filter,
-  Star,
+  FileCheck2,
+  Globe,
 } from 'lucide-react';
-import { ExamAttempt, ExamMatchLevel, ExamSet, NavTab, RoadmapTier, SbtSection } from '../types';
+import {
+  ChapterBankItem,
+  ChapterBankSource,
+  ExamAttempt,
+  ExamMatchLevel,
+  ExamSet,
+  NavTab,
+  RoadmapTier,
+  SbtSection,
+} from '../types';
 import { ROADMAP_DAYS, ROADMAP_TIER_META, TOTAL_ROADMAP_TASKS } from '../data/roadmap';
 import {
   DRIVE_RESOURCES,
@@ -36,11 +46,10 @@ import {
   getSbtQuestionsForSection,
 } from '../data/sbt';
 import {
-  SBT_EXAM_MATCHES,
-  SBT_EXAM_TESTED_KEYS,
-  SBT_EXAM_TESTED_CHAPTER_EXAMS,
-  SBT_EXAM_STATS,
-} from '../data/sbtExamMatches';
+  CHAPTER_BANK_EXAMS,
+  CHAPTER_BANK_ITEMS,
+  CHAPTER_BANK_STATS,
+} from '../data/chapterExamBank';
 import { TOPIC_META } from '../data/constants';
 import { MathText } from './MathText';
 import { ExamSession } from './ExamSession';
@@ -76,6 +85,10 @@ const CHAPTER_LABELS: Record<4 | 5 | 6 | 7 | 8, string> = {
   8: 'Ch. 8: Từ trường tĩnh',
 };
 
+function getBankItemProgressKey(item: ChapterBankItem): string {
+  return item.source === 'sbt' ? (item.question.sbtKey ?? item.id) : item.id;
+}
+
 export const RoadmapView: React.FC<Props> = ({
   completedRoadmapIds,
   completedSbtIds,
@@ -93,15 +106,20 @@ export const RoadmapView: React.FC<Props> = ({
   const [tierFilter, setTierFilter] = useState<'all' | RoadmapTier>('all');
   const [audienceFilter, setAudienceFilter] = useState<'all' | 'vi' | 'oisp'>('all');
   const [chapterFilter, setChapterFilter] = useState<'all' | 4 | 5 | 6 | 7 | 8>('all');
+
   const [examTestedChapter, setExamTestedChapter] = useState<'all' | 4 | 5 | 6 | 7 | 8>('all');
+  const [bankSourceFilter, setBankSourceFilter] = useState<'all' | ChapterBankSource>('all');
+  const [bankLangFilter, setBankLangFilter] = useState<'all' | 'vi' | 'en'>('all');
   const [examTestedLevel, setExamTestedLevel] = useState<'all' | ExamMatchLevel>('all');
   const [examTestedPattern, setExamTestedPattern] = useState<string>('all');
   const [examTestedUnfinishedOnly, setExamTestedUnfinishedOnly] = useState(false);
+
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [highlightedSectionId, setHighlightedSectionId] = useState<string | null>(null);
   const [modalTarget, setModalTarget] = useState<{
     section?: SbtSection;
     customKeys?: string[];
+    customItems?: ChapterBankItem[];
     customTitle?: string;
     key: string;
   } | null>(null);
@@ -214,7 +232,7 @@ export const RoadmapView: React.FC<Props> = ({
       id: `sbt-sec-${sec.id}`,
       code: `SBT CH.${sec.chapter}`,
       title: `SBT Chương ${sec.chapter} — ${sec.subtopic}`,
-      subtitle: `${qs.length} câu hỏi chuẩn sách bài tập`,
+      subtitle: `${qs.length} câu hỏi chuẩn sách bài tập đã ra thi`,
       durationMinutes: Math.max(20, Math.ceil(qs.length * 1.5)),
       language: 'vi',
       sourceNote: `${sec.chapterTitle} • ${sec.subtopic}`,
@@ -227,31 +245,27 @@ export const RoadmapView: React.FC<Props> = ({
     if (exam) setActiveSbtSession(exam);
   };
 
-  const examTestedDoneCount = useMemo(() => {
-    let count = 0;
-    for (const k of SBT_EXAM_TESTED_KEYS) {
-      if (completedSbtSet.has(k)) count += 1;
-    }
-    return count;
-  }, [completedSbtSet]);
+  const bankDoneCount = useMemo(
+    () =>
+      CHAPTER_BANK_ITEMS.filter((it) => completedSbtSet.has(getBankItemProgressKey(it))).length,
+    [completedSbtSet]
+  );
 
-  const examTestedPct =
-    SBT_EXAM_STATS.totalKept > 0
-      ? Math.round((examTestedDoneCount / SBT_EXAM_STATS.totalKept) * 100)
+  const bankPct =
+    CHAPTER_BANK_STATS.total > 0
+      ? Math.round((bankDoneCount / CHAPTER_BANK_STATS.total) * 100)
       : 0;
 
-  const examTestedChapterStats = useMemo(
+  const chapterBankStats = useMemo(
     () =>
-      SBT_EXAM_STATS.byChapter.map((st) => {
-        const done = SBT_EXAM_MATCHES.filter(
-          (m) =>
-            SBT_QUESTIONS_BY_KEY[m.sbtKey]?.chapter === st.chapter &&
-            completedSbtSet.has(m.sbtKey)
+      CHAPTER_BANK_STATS.byChapter.map((st) => {
+        const done = CHAPTER_BANK_ITEMS.filter(
+          (it) => it.chapter === st.chapter && completedSbtSet.has(getBankItemProgressKey(it))
         ).length;
         return {
           ...st,
           done,
-          pct: st.kept > 0 ? Math.round((done / st.kept) * 100) : 0,
+          pct: st.total > 0 ? Math.round((done / st.total) * 100) : 0,
         };
       }),
     [completedSbtSet]
@@ -259,28 +273,36 @@ export const RoadmapView: React.FC<Props> = ({
 
   const availablePatterns = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const m of SBT_EXAM_MATCHES) {
-      const q = SBT_QUESTIONS_BY_KEY[m.sbtKey];
-      if (!q) continue;
-      if (examTestedChapter !== 'all' && q.chapter !== examTestedChapter) continue;
-      counts[m.patternTag] = (counts[m.patternTag] ?? 0) + 1;
+    for (const item of CHAPTER_BANK_ITEMS) {
+      if (!item.sbtMatch) continue;
+      if (examTestedChapter !== 'all' && item.chapter !== examTestedChapter) continue;
+      const tag = item.sbtMatch.patternTag;
+      counts[tag] = (counts[tag] ?? 0) + 1;
     }
     return Object.entries(counts).map(([tag, count]) => ({ tag, count }));
   }, [examTestedChapter]);
 
-  const filteredExamMatches = useMemo(
+  const filteredBankItems = useMemo(
     () =>
-      SBT_EXAM_MATCHES.filter((m) => {
-        const q = SBT_QUESTIONS_BY_KEY[m.sbtKey];
-        if (!q) return false;
-        if (examTestedChapter !== 'all' && q.chapter !== examTestedChapter) return false;
-        if (examTestedLevel !== 'all' && m.level !== examTestedLevel) return false;
-        if (examTestedPattern !== 'all' && m.patternTag !== examTestedPattern) return false;
-        if (examTestedUnfinishedOnly && completedSbtSet.has(m.sbtKey)) return false;
+      CHAPTER_BANK_ITEMS.filter((item) => {
+        if (examTestedChapter !== 'all' && item.chapter !== examTestedChapter) return false;
+        if (bankSourceFilter !== 'all' && item.source !== bankSourceFilter) return false;
+        if (bankLangFilter !== 'all' && item.language !== bankLangFilter) return false;
+        if (examTestedLevel !== 'all') {
+          if (!item.sbtMatch || item.sbtMatch.level !== examTestedLevel) return false;
+        }
+        if (examTestedPattern !== 'all') {
+          if (!item.sbtMatch || item.sbtMatch.patternTag !== examTestedPattern) return false;
+        }
+        if (examTestedUnfinishedOnly && completedSbtSet.has(getBankItemProgressKey(item))) {
+          return false;
+        }
         return true;
       }),
     [
       examTestedChapter,
+      bankSourceFilter,
+      bankLangFilter,
       examTestedLevel,
       examTestedPattern,
       examTestedUnfinishedOnly,
@@ -293,26 +315,24 @@ export const RoadmapView: React.FC<Props> = ({
     setExamTestedPattern('all');
   };
 
-  const handleStartExamTestedChapter = (ch: 4 | 5 | 6 | 7 | 8) => {
-    const exam = SBT_EXAM_TESTED_CHAPTER_EXAMS.find((e) => e.id === `sbt-exam-ch${ch}`);
+  const handleStartChapterBankExam = (ch: 4 | 5 | 6 | 7 | 8) => {
+    const exam = CHAPTER_BANK_EXAMS.find((e) => e.id === `bank-ch${ch}`);
     if (exam) setActiveSbtSession(exam);
   };
 
-  const handleStartFilteredExamTested = () => {
-    const qs = filteredExamMatches
-      .map((m) => SBT_QUESTIONS_BY_KEY[m.sbtKey])
-      .filter((q): q is NonNullable<typeof q> => Boolean(q));
+  const handleStartFilteredBankSession = () => {
+    const qs = filteredBankItems.map((it) => it.question);
     if (qs.length === 0) return;
     const chLabel =
       examTestedChapter === 'all' ? 'Chương 4–8' : `Chương ${examTestedChapter}`;
     setActiveSbtSession({
-      id: `sbt-exam-filtered-${examTestedChapter}-${Date.now()}`,
-      code: 'RA THI LỌC',
-      title: `SBT Đã Ra Thi (${chLabel})`,
-      subtitle: `${qs.length} bài lọc sát đề thi chính thức HCMUT`,
+      id: `bank-filtered-${examTestedChapter}-${Date.now()}`,
+      code: 'ÔN RA THI',
+      title: `Ôn Câu Đã Ra Thi (${chLabel})`,
+      subtitle: `${qs.length} câu lọc từ Đề thi chính thức HCMUT & SBT đã ra thi`,
       durationMinutes: Math.max(20, Math.ceil(qs.length * 1.5)),
-      language: 'vi',
-      sourceNote: 'Đối chiếu từ Tuyển tập 23 Đề Thi Cuối Kỳ HCMUT (789 câu)',
+      language: bankLangFilter === 'en' ? 'en' : 'vi',
+      sourceNote: 'Tổng hợp 27 Đề thi chính thức HCMUT + SBT A1 đã ra thi',
       questions: qs,
     });
   };
@@ -325,15 +345,15 @@ export const RoadmapView: React.FC<Props> = ({
         bookmarkedIds={bookmarkedIds}
         onToggleBookmark={onToggleBookmark}
         onQuestionAnsweredCorrectly={(q) => {
-          if (q.sbtKey) onSetSbtBulk([q.sbtKey], true);
+          onSetSbtBulk([q.sbtKey ?? q.id], true);
         }}
         onFinish={(attempt, wrongIds, correctIds) => {
           onRecordAttempt(attempt, wrongIds, correctIds);
           if (correctIds.length > 0) {
             const correctSet = new Set(correctIds);
             const keys = activeSbtSession.questions
-              .filter((q) => correctSet.has(q.id) && q.sbtKey)
-              .map((q) => q.sbtKey as string);
+              .filter((q) => correctSet.has(q.id))
+              .map((q) => q.sbtKey ?? q.id);
             if (keys.length > 0) onSetSbtBulk(keys, true);
           }
         }}
@@ -348,11 +368,11 @@ export const RoadmapView: React.FC<Props> = ({
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:flex-row sm:items-center dark:border-stone-800 dark:bg-stone-900">
         <div>
           <h1 className="text-xl font-extrabold text-stone-900 dark:text-stone-100">
-            Lộ Trình 7 Ngày &amp; Checklist SBT A1
+            Lộ Trình 7 Ngày &amp; Ngân Hàng Câu Đã Ra Thi
           </h1>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
             Bám sát mục tiêu 6.0–8.0+ Cuối kỳ (Ch. 4–8) cho cả hệ Đại trà &amp; OISP, đồng bộ tiến
-            độ từng bài SBT.
+            độ từng câu.
           </p>
         </div>
 
@@ -379,7 +399,7 @@ export const RoadmapView: React.FC<Props> = ({
             }`}
           >
             <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-            SBT Đã Ra Thi ({SBT_EXAM_STATS.totalKept})
+            Ôn Câu Đã Ra Thi ({CHAPTER_BANK_STATS.total})
           </button>
           <button
             type="button"
@@ -391,7 +411,7 @@ export const RoadmapView: React.FC<Props> = ({
             }`}
           >
             <ListChecks className="h-3.5 w-3.5" />
-            Checklist SBT A1 ({TOTAL_SBT_PROBLEMS})
+            Checklist SBT Đã Ra Thi ({TOTAL_SBT_PROBLEMS})
           </button>
         </div>
       </div>
@@ -646,7 +666,7 @@ export const RoadmapView: React.FC<Props> = ({
         </div>
       )}
 
-      {/* ================= SUB-TAB 2: SBT A1 CHECKLIST ================= */}
+      {/* ================= SUB-TAB 2: SBT A1 CHECKLIST (EXAM-TESTED ONLY) ================= */}
       {subTab === 'sbt' && (
         <div className="space-y-5">
           {/* Overall SBT Progress & Per-Chapter Breakdown */}
@@ -654,10 +674,10 @@ export const RoadmapView: React.FC<Props> = ({
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                  Tổng tiến độ SBT Vật Lý A1 (Chương 4–8)
+                  Checklist SBT Đã Ra Thi ({TOTAL_SBT_PROBLEMS} bài trọng tâm Ch. 4–8)
                 </h2>
                 <p className="text-xs text-stone-500 dark:text-stone-400">
-                  Đã đánh dấu {sbtDoneCount}/{TOTAL_SBT_PROBLEMS} bài trọng tâm
+                  Đã đánh dấu {sbtDoneCount}/{TOTAL_SBT_PROBLEMS} bài SBT đã đối chiếu với 27 đề thi HCMUT
                 </p>
               </div>
               <div className="text-lg font-extrabold text-amber-800 dark:text-amber-400">
@@ -904,29 +924,20 @@ export const RoadmapView: React.FC<Props> = ({
                       {sec.problems.map((num) => {
                         const key = SBT_PROBLEM_KEY(sec.chapter, num);
                         const checked = completedSbtSet.has(key);
-                        const isExamTested = SBT_EXAM_TESTED_KEYS.has(key);
                         return (
                           <button
                             key={key}
                             type="button"
                             onClick={() => setModalTarget({ section: sec, key })}
                             aria-pressed={checked}
-                            title={`Mở Chương ${sec.chapter} - Bài ${num}${isExamTested ? ' (Đã từng ra thi chính thức)' : ''}`}
+                            title={`Mở Chương ${sec.chapter} - Bài ${num}`}
                             className={`inline-flex min-w-[3.1rem] items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold transition ${
                               checked
                                 ? 'border-emerald-500 bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 dark:border-emerald-600 dark:bg-emerald-600'
-                                : isExamTested
-                                  ? 'border-amber-300 bg-amber-50/70 text-amber-950 hover:border-amber-500 hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:border-amber-500'
-                                  : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 dark:border-stone-700 dark:bg-stone-800/70 dark:text-stone-200 dark:hover:border-amber-600 dark:hover:bg-amber-950/40'
+                                : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 dark:border-stone-700 dark:bg-stone-800/70 dark:text-stone-200 dark:hover:border-amber-600 dark:hover:bg-amber-950/40'
                             }`}
                           >
-                            {checked ? (
-                              <CheckCircle2 className="h-3 w-3 shrink-0" />
-                            ) : (
-                              isExamTested && (
-                                <Star className="h-2.5 w-2.5 shrink-0 fill-amber-500 text-amber-500" />
-                              )
-                            )}
+                            {checked && <CheckCircle2 className="h-3 w-3 shrink-0" />}
                             <span>{num}</span>
                           </button>
                         );
@@ -940,7 +951,7 @@ export const RoadmapView: React.FC<Props> = ({
         </div>
       )}
 
-      {/* ================= SUB-TAB 3: EXAM-TESTED SBT PROBLEMS ================= */}
+      {/* ================= SUB-TAB 3: UNIFIED EXAM-TESTED BANK (OFFICIAL EXAMS + SBT) ================= */}
       {subTab === 'exam-tested' && (
         <div className="space-y-5">
           {/* Overview Banner & Progress */}
@@ -949,21 +960,26 @@ export const RoadmapView: React.FC<Props> = ({
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300">
                   <Flame className="h-3 w-3" />
-                  Chắt lọc từ 23 Đề Thi Cuối Kỳ HCMUT (789 câu chính thức)
+                  Ngân hàng chuẩn đề thi thật (27 đề HCMUT + SBT đã ra thi)
                 </div>
                 <h2 className="text-base font-extrabold text-stone-900 dark:text-stone-100">
-                  Ôn Bài Tập SBT Đã Từng Ra Thi Theo Từng Chương
+                  Ôn Câu Đã Ra Thi (Ch. 4–8)
                 </h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400">
-                  Giữ lại <strong className="text-amber-900 dark:text-amber-300">{SBT_EXAM_STATS.totalKept}/{SBT_EXAM_STATS.totalSbt} bài</strong> từng xuất hiện trong đề thi thật ({SBT_EXAM_STATS.totalExact} bài trùng sát đề + {SBT_EXAM_STATS.totalPattern} bài cùng dạng cốt lõi), bỏ {SBT_EXAM_STATS.totalSbt - SBT_EXAM_STATS.totalKept} câu lệch trọng tâm.
+                  Tổng hợp{' '}
+                  <strong className="text-amber-900 dark:text-amber-300">
+                    {CHAPTER_BANK_STATS.total} câu đã ra thi
+                  </strong>{' '}
+                  ({CHAPTER_BANK_STATS.officialCount} câu Đề thi thật lọc trùng +{' '}
+                  {CHAPTER_BANK_STATS.sbtCount} bài SBT đã đối chiếu đề chính thức).
                 </p>
               </div>
               <div className="shrink-0 text-left sm:text-right">
                 <div className="text-2xl font-extrabold text-amber-800 dark:text-amber-400">
-                  {examTestedDoneCount}/{SBT_EXAM_STATS.totalKept}
+                  {bankDoneCount}/{CHAPTER_BANK_STATS.total}
                 </div>
                 <div className="text-xs font-semibold text-stone-500 dark:text-stone-400">
-                  Đã hoàn thành ({examTestedPct}%)
+                  Đã hoàn thành ({bankPct}%)
                 </div>
               </div>
             </div>
@@ -971,13 +987,13 @@ export const RoadmapView: React.FC<Props> = ({
             <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
               <div
                 className="h-full rounded-full bg-amber-600 transition-all duration-300 dark:bg-amber-500"
-                style={{ width: `${examTestedPct}%` }}
+                style={{ width: `${bankPct}%` }}
               />
             </div>
 
             {/* 5 Per-chapter Breakdown Cards */}
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {examTestedChapterStats.map((st) => {
+              {chapterBankStats.map((st) => {
                 const isSelected = examTestedChapter === st.chapter;
                 return (
                   <div
@@ -998,10 +1014,10 @@ export const RoadmapView: React.FC<Props> = ({
                         </span>
                       </div>
                       <div className="mt-1 text-xs font-bold text-stone-800 dark:text-stone-200">
-                        {st.kept}/{st.total} bài ra thi
+                        Tổng {st.total} câu
                       </div>
                       <div className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">
-                        {st.exact} trùng sát • {st.pattern} cùng dạng
+                        {st.officialCount} Đề thi thật + {st.sbtCount} SBT ra thi
                       </div>
                       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
                         <div
@@ -1010,18 +1026,18 @@ export const RoadmapView: React.FC<Props> = ({
                         />
                       </div>
                       <div className="mt-1 text-[10px] font-medium text-stone-500 dark:text-stone-400">
-                        Đã làm: {st.done}/{st.kept} bài
+                        Đã làm: {st.done}/{st.total} câu
                       </div>
                     </div>
 
                     <div className="mt-3 flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleStartExamTestedChapter(st.chapter)}
+                        onClick={() => handleStartChapterBankExam(st.chapter)}
                         className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-amber-800 px-2 py-1.5 text-[11px] font-bold text-white transition hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500"
                       >
                         <Play className="h-3 w-3" />
-                        Luyện ngay
+                        Luyện cả chương
                       </button>
                       <button
                         type="button"
@@ -1060,7 +1076,7 @@ export const RoadmapView: React.FC<Props> = ({
                       : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
                   }`}
                 >
-                  Tất cả ({SBT_EXAM_STATS.totalKept})
+                  Tất cả ({CHAPTER_BANK_STATS.total})
                 </button>
                 {([4, 5, 6, 7, 8] as const).map((ch) => (
                   <button
@@ -1080,15 +1096,71 @@ export const RoadmapView: React.FC<Props> = ({
 
               <button
                 type="button"
-                disabled={filteredExamMatches.length === 0}
-                onClick={handleStartFilteredExamTested}
+                disabled={filteredBankItems.length === 0}
+                onClick={handleStartFilteredBankSession}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-amber-800 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-45 dark:bg-amber-600 dark:hover:bg-amber-500"
               >
                 <Play className="h-3.5 w-3.5" />
-                Luyện bộ đang lọc ({filteredExamMatches.length} câu)
+                Luyện bộ đang lọc ({filteredBankItems.length} câu)
               </button>
             </div>
 
+            {/* Source & Language Filters */}
+            <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-3 dark:border-stone-800">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                  Nguồn:
+                </span>
+                {(
+                  [
+                    { id: 'all', label: 'Tất cả' },
+                    { id: 'official-exam', label: `Đề thi thật (${CHAPTER_BANK_STATS.officialCount})` },
+                    { id: 'sbt', label: `SBT ra thi (${CHAPTER_BANK_STATS.sbtCount})` },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setBankSourceFilter(opt.id)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      bankSourceFilter === opt.id
+                        ? 'border-indigo-700 bg-indigo-700 text-white dark:border-indigo-500 dark:bg-indigo-600'
+                        : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                  Ngôn ngữ:
+                </span>
+                {(
+                  [
+                    { id: 'all', label: 'Tất cả' },
+                    { id: 'vi', label: 'Tiếng Việt' },
+                    { id: 'en', label: 'Tiếng Anh OISP' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setBankLangFilter(opt.id)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      bankLangFilter === opt.id
+                        ? 'border-stone-800 bg-stone-800 text-white dark:border-stone-200 dark:bg-stone-200 dark:text-stone-900'
+                        : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* SBT Match Level, Pattern & Unfinished Filters */}
             <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3 dark:border-stone-800">
               <button
                 type="button"
@@ -1111,7 +1183,7 @@ export const RoadmapView: React.FC<Props> = ({
                 }`}
               >
                 <Flame className="h-3 w-3 text-amber-600" />
-                Trùng sát đề thật
+                SBT trùng sát đề
               </button>
               <button
                 type="button"
@@ -1123,13 +1195,13 @@ export const RoadmapView: React.FC<Props> = ({
                 }`}
               >
                 <Target className="h-3 w-3 text-sky-600" />
-                Dạng từng ra thi
+                SBT cùng dạng thi
               </button>
 
               <select
                 value={examTestedPattern}
                 onChange={(e) => setExamTestedPattern(e.target.value)}
-                aria-label="Lọc theo dạng bài ra thi"
+                aria-label="Lọc theo dạng bài SBT ra thi"
                 className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
               >
                 <option value="all">Tất cả dạng bài ({availablePatterns.length} dạng)</option>
@@ -1159,43 +1231,41 @@ export const RoadmapView: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Filtered Problems List */}
-          {filteredExamMatches.length === 0 ? (
+          {/* Filtered Bank Items List */}
+          {filteredBankItems.length === 0 ? (
             <div className="rounded-xl border border-stone-200 bg-white p-8 text-center text-sm text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
-              Không có bài tập nào khớp bộ lọc hiện tại. Hãy nới lỏng điều kiện lọc ở trên.
+              Không có câu hỏi nào khớp bộ lọc hiện tại. Hãy nới lỏng điều kiện lọc ở trên.
             </div>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
-              {filteredExamMatches.map((m) => {
-                const q = SBT_QUESTIONS_BY_KEY[m.sbtKey];
-                if (!q) return null;
-                const isDone = completedSbtSet.has(m.sbtKey);
-                const topicMeta = TOPIC_META[q.topic];
-                const modalKeys = filteredExamMatches.map((item) => item.sbtKey);
+              {filteredBankItems.map((item) => {
+                const progressKey = getBankItemProgressKey(item);
+                const isDone = completedSbtSet.has(progressKey);
+                const topicMeta = TOPIC_META[item.question.topic];
                 const modalTitle =
                   examTestedChapter === 'all'
-                    ? 'SBT Đã Ra Thi (Ch. 4–8)'
+                    ? 'Ôn Câu Đã Ra Thi (Ch. 4–8)'
                     : `${CHAPTER_LABELS[examTestedChapter]} — Đã Ra Thi`;
 
                 return (
                   <div
-                    key={m.sbtKey}
+                    key={item.id}
                     role="button"
                     tabIndex={0}
                     onClick={() =>
                       setModalTarget({
-                        customKeys: modalKeys,
+                        customItems: filteredBankItems,
                         customTitle: modalTitle,
-                        key: m.sbtKey,
+                        key: item.id,
                       })
                     }
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         setModalTarget({
-                          customKeys: modalKeys,
+                          customItems: filteredBankItems,
                           customTitle: modalTitle,
-                          key: m.sbtKey,
+                          key: item.id,
                         });
                       }
                     }}
@@ -1211,27 +1281,47 @@ export const RoadmapView: React.FC<Props> = ({
                           <span
                             className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold ${topicMeta.badgeClass}`}
                           >
-                            Ch.{q.chapter} • Bài {q.number}
+                            Ch.{item.chapter} •{' '}
+                            {item.source === 'official-exam'
+                              ? `Câu ${item.question.number}`
+                              : `Bài ${item.question.number}`}
                           </span>
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                              m.level === 'exact'
-                                ? 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300'
-                                : 'border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-700/60 dark:bg-sky-950/60 dark:text-sky-300'
-                            }`}
-                          >
-                            {m.level === 'exact' ? (
-                              <>
-                                <Flame className="h-2.5 w-2.5" />
-                                Trùng sát đề
-                              </>
-                            ) : (
-                              <>
-                                <Target className="h-2.5 w-2.5" />
-                                Cùng dạng thi
-                              </>
-                            )}
-                          </span>
+
+                          {item.source === 'official-exam' ? (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-900 dark:border-indigo-700/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+                              <FileCheck2 className="h-2.5 w-2.5" />
+                              Đề thi thật
+                            </span>
+                          ) : (
+                            item.sbtMatch && (
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                                  item.sbtMatch.level === 'exact'
+                                    ? 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300'
+                                    : 'border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-700/60 dark:bg-sky-950/60 dark:text-sky-300'
+                                }`}
+                              >
+                                {item.sbtMatch.level === 'exact' ? (
+                                  <>
+                                    <Flame className="h-2.5 w-2.5" />
+                                    Trùng sát đề
+                                  </>
+                                ) : (
+                                  <>
+                                    <Target className="h-2.5 w-2.5" />
+                                    Cùng dạng thi
+                                  </>
+                                )}
+                              </span>
+                            )
+                          )}
+
+                          {item.language === 'en' && (
+                            <span className="inline-flex items-center gap-0.5 rounded-full border border-sky-300 bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold text-sky-800 dark:border-sky-700/60 dark:bg-sky-950/60 dark:text-sky-300">
+                              <Globe className="h-2.5 w-2.5" />
+                              EN
+                            </span>
+                          )}
                         </div>
 
                         {isDone && (
@@ -1242,25 +1332,38 @@ export const RoadmapView: React.FC<Props> = ({
                         )}
                       </div>
 
-                      <div className="mt-2 text-xs font-bold text-amber-900 dark:text-amber-300">
-                        Dạng: {m.patternTag}
-                      </div>
+                      {item.sbtMatch ? (
+                        <div className="mt-2 text-xs font-bold text-amber-900 dark:text-amber-300">
+                          Dạng: {item.sbtMatch.patternTag}
+                        </div>
+                      ) : (
+                        <div className="mt-2 text-xs font-bold text-indigo-900 dark:text-indigo-300">
+                          {item.sourceLabel}
+                          {item.question.lo ? ` • ${item.question.lo}` : ''}
+                        </div>
+                      )}
 
                       <div className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-700 dark:text-stone-300">
-                        <MathText text={q.text} />
+                        <MathText text={item.question.text} />
                       </div>
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-2.5 dark:border-stone-800">
                       <div className="flex flex-wrap items-center gap-1">
-                        {m.examRefs.map((ref) => (
-                          <span
-                            key={ref}
-                            className="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300"
-                          >
-                            Đề {ref}
+                        {item.sbtMatch ? (
+                          item.sbtMatch.examRefs.map((ref) => (
+                            <span
+                              key={ref}
+                              className="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300"
+                            >
+                              Đề {ref}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                            {item.sourceLabel}
                           </span>
-                        ))}
+                        )}
                       </div>
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 group-hover:underline dark:text-amber-400">
                         Làm bài
@@ -1279,6 +1382,7 @@ export const RoadmapView: React.FC<Props> = ({
         <SbtQuestionModal
           section={modalTarget.section}
           customKeys={modalTarget.customKeys}
+          customItems={modalTarget.customItems}
           customTitle={modalTarget.customTitle}
           initialKey={modalTarget.key}
           questionsByKey={SBT_QUESTIONS_BY_KEY}

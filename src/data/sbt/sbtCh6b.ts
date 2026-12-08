@@ -239,23 +239,6 @@ export const SBT_CH6B_QUESTIONS: SbtQuestion[] = [
     sourcePdfPage: 313,
   },
   {
-    id: 'sbt-ch6-101',
-    sbtKey: 'ch6-101',
-    chapter: 6,
-    number: 101,
-    topic: 'electrostatics',
-    text: 'Một electron volt là:',
-    options: [
-      'Lực tác động lên một electron trong điện trường $1\\text{ N/C}$.',
-      'Lực cần thiết để di chuyển một electron đi $1\\text{ m}$.',
-      'Năng lượng một electron thu được khi đi xuyên qua hiệu điện thế $1\\text{ V}$.',
-      'Năng lượng cần thiết để di chuyển một electron đi xuyên qua điện trường quãng đường $1\\text{ m}$.',
-    ],
-    correctIndex: 2,
-    explanation:
-      'Theo định nghĩa, $1\\text{ eV}$ là động năng (năng lượng) mà một hạt mang điện tích có độ lớn $e$ thu được khi đi qua vùng có hiệu điện thế $1\\text{ V}$: $1\\text{ eV} = 1{,}6 \\times 10^{-19}\\text{ J}$. Đáp án chuẩn SBT: **C**.',
-  },
-  {
     id: 'sbt-ch6-103',
     sbtKey: 'ch6-103',
     chapter: 6,
@@ -290,23 +273,6 @@ export const SBT_CH6B_QUESTIONS: SbtQuestion[] = [
       'Quả cầu kim loại ở trạng thái cân bằng tĩnh điện có điện trường bên trong bằng $0$, nên mọi điểm bên trong quả cầu (kể cả tâm) đều có cùng điện thế với bề mặt quả cầu: $V_{\\text{tâm}} = 400\\text{ V}$. Đáp án chuẩn SBT: **A**.',
   },
   {
-    id: 'sbt-ch6-111',
-    sbtKey: 'ch6-111',
-    chapter: 6,
-    number: 111,
-    topic: 'electrostatics',
-    text: 'Trong một vùng không gian nào đó, điện thế tăng đều từ Đông sang Tây và không biến đổi trong bất kỳ phương nào khác. Điện trường:',
-    options: [
-      'Hướng về phía Đông và biến đổi theo vị trí.',
-      'Hướng về phía Đông và không biến đổi theo vị trí.',
-      'Hướng về phía Tây và biến đổi theo vị trí.',
-      'Hướng về phía Tây và không biến đổi theo vị trí.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Theo liên hệ $\\vec{E} = -\\nabla V$, vectơ cường độ điện trường hướng theo chiều giảm của điện thế. Vì điện thế tăng đều từ Đông sang Tây nên điện thế giảm đều từ Tây sang Đông, suy ra $\\vec{E}$ hướng về phía Đông và có độ lớn không đổi theo vị trí. Đáp án chuẩn SBT: **B**.',
-  },
-  {
     id: 'sbt-ch6-112',
     sbtKey: 'ch6-112',
     chapter: 6,
@@ -322,23 +288,6 @@ export const SBT_CH6B_QUESTIONS: SbtQuestion[] = [
     correctIndex: 3,
     explanation:
       'Ta có $E_x = -\\dfrac{dV}{dx} = Cx^2 \\Rightarrow V(x) = -\\int Cx^2\\,dx = -\\dfrac{Cx^3}{3}$ (với hằng số tích phân chọn bằng $0$ tại $x = 0$). Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch6-114',
-    sbtKey: 'ch6-114',
-    chapter: 6,
-    number: 114,
-    topic: 'electrostatics',
-    text: 'Một hạt điện tích $q$ được mang từ rất xa đến một điểm gần lưỡng cực điện. Không có công nào được thiết lập, nếu vị trí cuối cùng của hạt nằm trên:',
-    options: [
-      'Một đường thẳng trùng phương momen lưỡng cực.',
-      'Một đường thẳng vuông góc với momen lưỡng cực.',
-      'Một đường thẳng tạo thành góc $45^\\circ$ với momen lưỡng cực.',
-      'Một đường thẳng tạo thành góc $30^\\circ$ với momen lưỡng cực.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Điện thế do lưỡng cực điện gây ra tại điểm cách tâm đoạn $r$ là $V = \\dfrac{kp\\cos\\theta}{r^2}$. Trên đường trung trực vuông góc với vectơ momen lưỡng cực $\\vec{p}$ ($\\theta = 90^\\circ$), ta có $V = 0$, bằng với điện thế ở vô cùng nên công dịch chuyển bằng $0$. Đáp án chuẩn SBT: **B**.',
   },
   {
     id: 'sbt-ch6-117',
@@ -441,23 +390,6 @@ export const SBT_CH6B_QUESTIONS: SbtQuestion[] = [
     correctIndex: 2,
     explanation:
       'Sau khi chạm nhau, điện tích mỗi quả cầu là $q\' = \\dfrac{q_1 + q_2}{2} = \\dfrac{2 + (-4)}{2} = -1\\text{ }\\mu\\text{C}$ (cùng dấu nên đẩy nhau). Tỉ số lực tương tác: $\\dfrac{F_2}{F_1} = \\dfrac{|q\'|^2}{|q_1 q_2|} = \\dfrac{1^2}{2 \\cdot 4} = \\dfrac{1}{8} \\Rightarrow F_2 = \\dfrac{16}{8} = 2\\text{ N}$. Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch6-137',
-    sbtKey: 'ch6-137',
-    chapter: 6,
-    number: 137,
-    topic: 'electrostatics',
-    text: 'Biểu thức nào sau đây dùng để tính thông lượng điện trường $\\Phi_E$ gởi qua mặt $S$ bất kì?',
-    options: [
-      '$\\Phi_E = \\int\\limits_S \\vec{E} \\cdot d\\vec{S}$',
-      '$\\Phi_E = \\oint\\limits_S \\vec{E} \\cdot d\\vec{S}$',
-      '$d\\Phi_E = \\vec{E} \\cdot d\\vec{S}$',
-      '$\\Phi_E = \\dfrac{1}{\\varepsilon\\varepsilon_0} \\sum q_{i\\text{ trong }S}$',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Theo định nghĩa, thông lượng điện trường qua mặt $S$ bất kì (mặt hở hoặc kín) được tính bằng tích phân mặt: $\\Phi_E = \\int_S \\vec{E} \\cdot d\\vec{S}$. (Biểu thức $\\oint$ chỉ dùng riêng cho mặt kín). Đáp án chuẩn SBT: **A**.',
   },
   {
     id: 'sbt-ch6-138',
@@ -579,23 +511,6 @@ export const SBT_CH6B_QUESTIONS: SbtQuestion[] = [
       'Khi nối hai quả cầu kim loại bằng dây dẫn, các điện tích sẽ dịch chuyển cho đến khi đạt cân bằng tĩnh điện, lúc này hai quả cầu tạo thành một vật dẫn nối liền và có cùng điện thế. Đáp án chuẩn SBT: **C**.',
   },
   {
-    id: 'sbt-ch6-163',
-    sbtKey: 'ch6-163',
-    chapter: 6,
-    number: 163,
-    topic: 'electrostatics',
-    text: 'Hai quả cầu tích điện dương $Q_1$ và $Q_2$ có bán kính lần lượt là $R_1$ và $R_2$. Cho tỷ lệ điện tích của chúng bằng tỷ lệ bán kính. Khoảng cách giữa chúng là rất lớn so với kích thước của chúng. Nối chúng bằng một sợi dây kim loại mảnh. Tổng thế năng điện trường của hai quả cầu trước khi nối dây và sau khi nối dây sẽ:',
-    options: [
-      'Tăng lên.',
-      'Giảm đi.',
-      'Không đổi.',
-      'Không thể so sánh được.',
-    ],
-    correctIndex: 2,
-    explanation:
-      'Vì $Q_1 / Q_2 = R_1 / R_2$ nên điện thế ban đầu của hai quả cầu ở xa nhau là $V_1 = \\dfrac{k Q_1}{R_1} = \\dfrac{k Q_2}{R_2} = V_2$. Do hai quả cầu đã có cùng điện thế trước khi nối dây nên khi nối bằng dây dẫn mảnh sẽ không có sự dịch chuyển điện tích, do đó tổng năng lượng điện trường không đổi. Đáp án chuẩn SBT: **C**.',
-  },
-  {
     id: 'sbt-ch6-164',
     sbtKey: 'ch6-164',
     chapter: 6,
@@ -645,22 +560,5 @@ export const SBT_CH6B_QUESTIONS: SbtQuestion[] = [
     correctIndex: 1,
     explanation:
       'Diện tích phẳng $S$ nằm trong mặt phẳng $(Oyz)$ có vectơ pháp tuyến hướng theo trục $Ox$: $\\vec{S} = S\\,\\vec{i}$. Do đó thông lượng điện trường qua diện tích $S$ là $\\Phi_E = \\vec{E} \\cdot \\vec{S} = (a\\,\\vec{i} + b\\,\\vec{j}) \\cdot (S\\,\\vec{i}) = aS$. Đáp án chuẩn SBT: **B**.',
-  },
-  {
-    id: 'sbt-ch6-199',
-    sbtKey: 'ch6-199',
-    chapter: 6,
-    number: 199,
-    topic: 'electrostatics',
-    text: 'Một hạt điện tích điểm tự do bay vào một điện trường với vận tốc đầu vuông góc với vectơ cường độ điện trường, trong $3\\text{ s}$ bay trong điện trường thì:',
-    options: [
-      'Công của lực điện trường tác dụng lên nó bằng $0$.',
-      'Công của lực điện trường luôn làm tăng động năng hạt.',
-      'Công của lực điện trường làm giảm động năng hạt nếu nó mang điện tích âm.',
-      'Hạt bay với quỹ đạo là hình tròn, độ lớn vận tốc không đổi.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Hạt có vận tốc đầu $\\vec{v}_0 \\perp \\vec{E}$ nên thành phần vận tốc ban đầu theo phương $\\vec{E}$ bằng $0$. Dưới tác dụng của lực điện $\\vec{F} = q\\vec{E}$, hạt chuyển động nhanh dần theo phương của lực điện $\\vec{F}$ bất kể điện tích âm hay dương, làm độ lớn vận tốc và động năng tăng lên ($A_{\\text{điện}} = \\Delta K > 0$). Đáp án chuẩn SBT: **B**.',
   },
 ];

@@ -70,23 +70,6 @@ export const SBT_CH8_QUESTIONS: SbtQuestion[] = [
       'Với $z = R = 0{,}100\\text{ m}$, ta có $B = \\dfrac{\\mu_0 I R^2}{2(R^2 + R^2)^{3/2}} = \\dfrac{\\mu_0 I}{4\\sqrt{2}\\,R} = \\dfrac{2\\pi \\cdot 10^{-6}}{2\\sqrt{2}} \\approx 2{,}2\\ \\mu\\text{T}$. Đáp án chuẩn SBT: **D**.',
   },
   {
-    id: 'sbt-ch8-5',
-    sbtKey: 'ch8-5',
-    chapter: 8,
-    number: 5,
-    topic: 'magnetism',
-    text: 'Dòng điện $I$ chạy trong một mạch điện có dạng đa giác có $n$ cạnh, nằm trong vòng tròn bán kính $R$. Độ lớn của vectơ cảm ứng từ tại tâm của đa giác là:',
-    options: [
-      '$\\dfrac{n\\mu_0 I \\sin\\left(\\frac{\\pi}{n}\\right)}{2\\pi R}$',
-      '$\\dfrac{n\\mu_0 I \\tan\\left(\\frac{\\pi}{n}\\right)}{2\\pi R}$',
-      '$\\dfrac{\\mu_0 I \\tan\\left(\\frac{\\pi}{n}\\right)}{2R}$',
-      '$\\dfrac{\\mu_0 I \\sin\\left(\\frac{\\pi}{n}\\right)}{2R}$',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Mỗi cạnh cách tâm $h = R\\cos(\\pi/n)$ và chắn góc $2\\pi/n$, gây cảm ứng từ $B_1 = \\dfrac{\\mu_0 I}{4\\pi h}\\cdot 2\\sin\\left(\\dfrac{\\pi}{n}\\right) = \\dfrac{\\mu_0 I \\tan(\\pi/n)}{2\\pi R}$. Cộng $n$ cạnh cùng chiều: $B = \\dfrac{n\\mu_0 I \\tan(\\pi/n)}{2\\pi R}$. Đáp án chuẩn SBT: **B**.',
-  },
-  {
     id: 'sbt-ch8-10',
     sbtKey: 'ch8-10',
     chapter: 8,
@@ -167,23 +150,6 @@ export const SBT_CH8_QUESTIONS: SbtQuestion[] = [
     sourcePdfPage: 403,
   },
   {
-    id: 'sbt-ch8-21',
-    sbtKey: 'ch8-21',
-    chapter: 8,
-    number: 21,
-    topic: 'magnetism',
-    text: 'Các đường sức từ trường gây ra bởi dây điện thẳng dài vô hạn có dòng điện:',
-    options: [
-      'Là các đường tròn cùng trục với dòng điện thẳng.',
-      'Ngược chiều dòng điện.',
-      'Theo hướng bán kính đi ra từ dòng điện.',
-      'Theo chiều dòng điện.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Từ trường của dòng điện thẳng dài vô hạn có các đường sức từ là những đường tròn đồng tâm nằm trong mặt phẳng vuông góc với dây và có tâm trên trục dây. Đáp án chuẩn SBT: **A**.',
-  },
-  {
     id: 'sbt-ch8-23',
     sbtKey: 'ch8-23',
     chapter: 8,
@@ -220,23 +186,6 @@ export const SBT_CH8_QUESTIONS: SbtQuestion[] = [
     imageUrl: 'ch8-26.jpg',
     figureCaption: 'Hình 8.30',
     sourcePdfPage: 405,
-  },
-  {
-    id: 'sbt-ch8-30',
-    sbtKey: 'ch8-30',
-    chapter: 8,
-    number: 30,
-    topic: 'magnetism',
-    text: 'Đơn vị của cảm ứng từ có thể là:',
-    options: [
-      '$\\text{kg/Cs}$',
-      '$\\text{Cs/m}$',
-      '$\\text{C/kg}$',
-      '$\\text{Cm/s}$',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Từ công thức lực Lorentz $F = |q|vB$, đơn vị của $B$ là $\\dfrac{\\text{N}}{\\text{C}\\cdot(\\text{m/s})} = \\dfrac{\\text{kg}\\cdot\\text{m/s}^2}{\\text{C}\\cdot\\text{m/s}} = \\dfrac{\\text{kg}}{\\text{C}\\cdot\\text{s}}$. Đáp án chuẩn SBT: **A**.',
   },
   {
     id: 'sbt-ch8-31',
@@ -397,27 +346,6 @@ export const SBT_CH8_QUESTIONS: SbtQuestion[] = [
     imageUrl: 'ch8-43.jpg',
     figureCaption: 'Hình 8.37',
     sourcePdfPage: 411,
-  },
-  {
-    id: 'sbt-ch8-44',
-    sbtKey: 'ch8-44',
-    chapter: 8,
-    number: 44,
-    topic: 'magnetism',
-    text: 'Một cuộn dây $C$ có $N$ vòng được treo vào một đầu của một cân đòn và được đặt vào giữa $2$ cực của một nam châm điện như Hình 8.38. Tiết diện của cuộn dây là $S$, chiều dài của cánh tay đòn $OA$ của cân là $L$. Khi không có dòng điện trong cuộn dây, cân ở trạng thái cân bằng. Khi có dòng điện $I$ qua cuộn dây, cân bằng được tái thiết lập bằng cách thêm đối trọng có khối lượng $\\Delta m$ trên đĩa cân. Cảm ứng từ tại vị trí của cuộn dây là:',
-    options: [
-      '$\\dfrac{NIL}{\\Delta m g S}$',
-      '$\\dfrac{\\Delta m g L}{NIS}$',
-      '$\\dfrac{NIS}{\\Delta m g L}$',
-      '$\\dfrac{NISL}{\\Delta m g}$',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Momen lực từ tác dụng lên cuộn dây cân bằng với momen trọng lực của đối trọng: $NISB = \\Delta m g L \\Rightarrow B = \\dfrac{\\Delta m g L}{NIS}$. Đáp án chuẩn SBT: **B**.',
-    figureRef: 'Hình 8.38',
-    imageUrl: 'ch8-44.jpg',
-    figureCaption: 'Hình 8.38',
-    sourcePdfPage: 412,
   },
   {
     id: 'sbt-ch8-47',
@@ -592,23 +520,6 @@ export const SBT_CH8_QUESTIONS: SbtQuestion[] = [
     correctIndex: 0,
     explanation:
       'Từ $F_p = F_\\alpha \\Rightarrow e\\,v_{\\text{proton}}B = 2e\\,v_{\\text{alpha}}B \\Rightarrow \\dfrac{v_{\\text{proton}}}{v_{\\text{alpha}}} = 2$. Đáp án chuẩn SBT: **A**.',
-  },
-  {
-    id: 'sbt-ch8-66',
-    sbtKey: 'ch8-66',
-    chapter: 8,
-    number: 66,
-    topic: 'magnetism',
-    text: 'Một chùm electron được phát ra theo phương ngang trong một ống và đập vào màn huỳnh quang ở cuối ống. Trên đường đi, các electron đi vào miền có từ trường theo thẳng đứng hướng xuống. Vết trên màn huỳnh quang sẽ bị lệch:',
-    options: [
-      'Lên trên.',
-      'Về bên phải khi nhìn từ nguồn của electron.',
-      'Xuống dưới.',
-      'Về bên trái khi nhìn từ nguồn của electron.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Nhìn từ nguồn electron dọc theo chiều $\\vec{v}$ (ra trước), $\\vec{B}$ hướng xuống nên $\\vec{v} \\times \\vec{B}$ hướng sang trái. Vì electron mang điện tích âm ($q = -e$), lực Lorentz $\\vec{F} = q(\\vec{v} \\times \\vec{B})$ làm chùm lệch về bên phải. Đáp án chuẩn SBT: **B**.',
   },
   {
     id: 'sbt-ch8-67',
@@ -884,27 +795,6 @@ export const SBT_CH8_QUESTIONS: SbtQuestion[] = [
     imageUrl: 'ch8-118.jpg',
     figureCaption: 'Hình 8.52',
     sourcePdfPage: 430,
-  },
-  {
-    id: 'sbt-ch8-125',
-    sbtKey: 'ch8-125',
-    chapter: 8,
-    number: 125,
-    topic: 'magnetism',
-    text: 'Một thanh có khối lượng $0{,}68\\text{ kg}$, bán kính $5\\text{ cm}$, ban đầu nằm yên trên hai thanh ray song song như Hình 8.56. Khoảng cách giữa hai thanh ray là $d = 14\\text{ cm}$, chiều dài $L = 50\\text{ cm}$. Dòng điện đi qua thanh nằm ngang là $I = 50\\text{ A}$, có chiều như hình. Hệ được đặt trong từ trường ngoài $B = 0{,}25\\text{ T}$ có chiều như hình và thanh lăn không trượt trên hai thanh ray. Giả sử thanh chuyển động với vận tốc ban đầu bằng $0$, hãy xác định tốc độ của thanh khi rời khỏi hai thanh ray.',
-    options: [
-      '$2{,}5\\text{ m/s}$',
-      '$1{,}6\\text{ m/s}$',
-      '$1{,}2\\text{ m/s}$',
-      '$0{,}5\\text{ m/s}$',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Lực từ tác dụng lên thanh là $F = IdB = 50 \\cdot 0{,}14 \\cdot 0{,}25 = 1{,}75\\text{ N}$, thực hiện công $W = FL = 1{,}75 \\cdot 0{,}50 = 0{,}875\\text{ J}$. Theo định lý động năng (bỏ qua năng lượng quay theo đáp án SBT): $\\dfrac{1}{2}mv^2 = W \\Rightarrow v = \\sqrt{\\dfrac{2 \\cdot 0{,}875}{0{,}68}} \\approx 1{,}6\\text{ m/s}$. Đáp án chuẩn SBT: **B**.',
-    figureRef: 'Hình 8.56',
-    imageUrl: 'ch8-125.jpg',
-    figureCaption: 'Hình 8.56',
-    sourcePdfPage: 433,
   },
   {
     id: 'sbt-ch8-132',

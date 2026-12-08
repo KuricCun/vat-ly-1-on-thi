@@ -87,23 +87,6 @@ export const SBT_CH7_QUESTIONS: SbtQuestion[] = [
       'Cả ba phát biểu A, B, C đều mô tả đúng các cơ chế phân cực điện môi (định hướng, electron, ion), nên phát biểu "chỉ có câu C đúng" ở phương án D là sai. Đáp án chuẩn SBT: **D**.',
   },
   {
-    id: 'sbt-ch7-9',
-    sbtKey: 'ch7-9',
-    chapter: 7,
-    number: 9,
-    topic: 'electrostatics',
-    text: 'Định lý Gauss trong chất điện môi ($\\rho$ - mật độ phân bố điện tích khối, $\\vec{D}$ - độ cảm điện):',
-    options: [
-      '$\\text{div}\\vec{D} = \\rho/\\varepsilon$.',
-      '$\\text{div}\\vec{D} = \\rho$.',
-      '$\\text{div}\\vec{E} = \\rho$.',
-      '$\\text{div}\\vec{D} = \\rho/\\varepsilon_0$.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Theo định lý Ostrogradsky-Gauss trong chất điện môi ở dạng vi phân, $\\text{div}\\vec{D} = \\rho$, với $\\rho$ là mật độ điện tích khối tự do. Đáp án chuẩn SBT: **B**.',
-  },
-  {
     id: 'sbt-ch7-12',
     sbtKey: 'ch7-12',
     chapter: 7,
@@ -138,57 +121,6 @@ export const SBT_CH7_QUESTIONS: SbtQuestion[] = [
       'Qua mặt phân cách giữa hai môi trường điện môi khác nhau, thành phần tiếp tuyến của vectơ cường độ điện trường luôn liên tục ($E_{1t} = E_{2t}$), nên phát biểu C nói "không liên tục" là sai. Đáp án chuẩn SBT: **C**.',
   },
   {
-    id: 'sbt-ch7-14',
-    sbtKey: 'ch7-14',
-    chapter: 7,
-    number: 14,
-    topic: 'electrostatics',
-    text: 'Chọn phát biểu sai:',
-    options: [
-      'Khi qua mặt phân cách giữa hai môi trường có hằng số điện môi khác nhau thì thành phần tiếp tuyến của vectơ cường độ điện trường biến thiên liên tục.',
-      'Hiệu ứng áp điện nghịch được dùng để chuyển các đại lượng điện thành các đại lượng cơ học để thực hiện công.',
-      'Hiệu ứng áp điện thuận được dùng để chuyển các dao động cơ thành các dao động điện.',
-      'Đường sức điện trường tĩnh là những đường cong khép kín.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Điện trường tĩnh là trường thế (không xoáy), nên các đường sức điện trường tĩnh là những đường cong hở (xuất phát từ điện tích dương và kết thúc ở điện tích âm hoặc ra vô cùng), không phải đường cong khép kín. Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch7-15',
-    sbtKey: 'ch7-15',
-    chapter: 7,
-    number: 15,
-    topic: 'electrostatics',
-    text: 'Chọn phát biểu sai:',
-    options: [
-      'Khi qua mặt phân cách giữa hai môi trường có hằng số điện môi khác nhau thì thành phần tiếp tuyến của vectơ cường độ điện trường biến thiên liên tục.',
-      'Nếu cường độ điện trường ngoài gây ra bởi nguồn điện tích âm thì khi đưa điện môi vào điện trường ngoài các proton sẽ dịch về phía nguồn của điện trường ngoài.',
-      'Nếu cường độ điện trường ngoài gây ra bởi nguồn điện tích âm thì khi đưa điện môi vào điện trường ngoài các electron sẽ dịch ra xa nguồn của điện trường ngoài.',
-      'Các electron tự do phân bố trên bề mặt của điện môi lý tưởng.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Điện môi lý tưởng không có electron tự do (chỉ có các điện tích liên kết bị phân cực), trái với vật dẫn có các electron tự do phân bố trên bề mặt khi cân bằng tĩnh điện. Do đó D sai. Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch7-16',
-    sbtKey: 'ch7-16',
-    chapter: 7,
-    number: 16,
-    topic: 'electrostatics',
-    text: 'Chọn phát biểu sai:',
-    options: [
-      'Đối với vật dẫn cân bằng tĩnh điện, bên trong vật dẫn, cường độ điện trường tại mọi điểm đều bằng không.',
-      'Hiệu ứng áp điện thuận được dùng để chuyển các đại lượng cơ học thành các đại lượng điện hoặc dao động điện.',
-      'Hiệu ứng áp điện nghịch được dùng để chuyển từ dao động điện thành dao động cơ.',
-      'Cảm ứng điện trường tỷ lệ nghịch với cường độ điện trường.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Trong môi trường đồng chất, đẳng hướng, vectơ cảm ứng điện $\\vec{D} = \\varepsilon_0 \\varepsilon \\vec{E}$ tỷ lệ thuận với vectơ cường độ điện trường $\\vec{E}$, không phải tỷ lệ nghịch. Do đó D sai. Đáp án chuẩn SBT: **D**.',
-  },
-  {
     id: 'sbt-ch7-17',
     sbtKey: 'ch7-17',
     chapter: 7,
@@ -204,23 +136,6 @@ export const SBT_CH7_QUESTIONS: SbtQuestion[] = [
     correctIndex: 3,
     explanation:
       'Hiệu ứng áp điện thuận dùng để chuyển đại lượng cơ học (dao động cơ) thành đại lượng điện (dao động điện); chiều ngược lại (từ dao động điện thành dao động cơ) là hiệu ứng áp điện nghịch. Do đó D sai. Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch7-18',
-    sbtKey: 'ch7-18',
-    chapter: 7,
-    number: 18,
-    topic: 'electrostatics',
-    text: 'Chọn phát biểu sai:',
-    options: [
-      'Đối với vật dẫn cân bằng tĩnh điện, bên trong vật dẫn, cường độ điện trường tại mọi điểm đều bằng không.',
-      'Hiệu ứng áp điện thuận được dùng để chuyển các đại lượng cơ học thành các đại lượng điện hoặc dao động điện.',
-      'Đối với vật dẫn cân bằng tĩnh điện, trên mặt vật dẫn, vectơ cường độ điện trường phải vuông góc với mặt vật dẫn.',
-      'Hiệu ứng áp điện nghịch được dùng để chuyển các đại lượng cơ học thành các đại lượng điện hoặc dao động điện.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Hiệu ứng áp điện nghịch chuyển các đại lượng điện (hoặc dao động điện) thành các đại lượng cơ học (hoặc dao động cơ), ngược lại với phát biểu D. Đáp án chuẩn SBT: **D**.',
   },
   {
     id: 'sbt-ch7-19',
@@ -255,23 +170,6 @@ export const SBT_CH7_QUESTIONS: SbtQuestion[] = [
     correctIndex: 2,
     explanation:
       'Theo tính chất màn chắn tĩnh điện của vật dẫn rỗng cân bằng tĩnh điện (khi phần rỗng không chứa điện tích), cường độ điện trường ở bên trong phần rỗng luôn bằng không. Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch7-21',
-    sbtKey: 'ch7-21',
-    chapter: 7,
-    number: 21,
-    topic: 'electrostatics',
-    text: 'Chọn phát biểu sai:',
-    options: [
-      'Nếu cường độ điện trường ngoài gây ra bởi nguồn điện tích âm thì khi đưa điện môi vào điện trường ngoài các electron sẽ dịch ra xa nguồn của điện trường ngoài.',
-      'Khi sử dụng một vật hình lập phương rỗng ruột làm linh kiện điện tử, trong điều kiện cân bằng tĩnh điện thì điện trường ở trong phần rỗng bằng không.',
-      'Nếu cường độ điện trường ngoài gây ra bởi nguồn điện tích âm thì khi đưa điện môi vào điện trường ngoài các electron sẽ dịch về phía nguồn của điện trường ngoài.',
-      'Điện hưởng toàn phần là khi các đường sức điện trường được xuất phát và kết thúc trong các vật tích điện của hệ kín.',
-    ],
-    correctIndex: 2,
-    explanation:
-      'Nguồn điện tích âm đẩy các electron mang điện tích âm, vì vậy các electron sẽ dịch ra xa nguồn điện trường ngoài chứ không dịch về phía nguồn. Do đó C sai. Đáp án chuẩn SBT: **C**.',
   },
   {
     id: 'sbt-ch7-22',

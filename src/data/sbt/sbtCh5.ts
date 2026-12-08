@@ -137,35 +137,6 @@ export const SBT_CH5_QUESTIONS: SbtQuestion[] = [
       'Khi giãn nở từ cùng trạng thái $(p_1, V_1)$ đến cùng $V_2$, đường đẳng nhiệt nằm phía trên đường đoạn nhiệt trong giản đồ $p - V$, nên diện tích dưới đường đẳng nhiệt (độ lớn công khí thực hiện) lớn hơn. Đáp án chuẩn SBT: **B**.',
   },
   {
-    id: 'sbt-ch5-10',
-    sbtKey: 'ch5-10',
-    chapter: 5,
-    number: 10,
-    topic: 'thermo',
-    text: 'Xác định nội năng của khối khí Oxy (xem như khí lý tưởng lưỡng nguyên tử) chứa trong bình có thể tích $V = 10\\text{ lít}$, áp suất $p = 10^5\\text{ Pa}$.',
-    options: ['$U = 250\\text{ J}$.', '$U = 2{,}5\\text{ kJ}$.', '$U = 0{,}25\\text{ kJ}$.', '$U = 1500\\text{ J}$.'],
-    correctIndex: 1,
-    explanation:
-      'Khí lưỡng nguyên tử có $i = 5$. Nội năng: $U = \\dfrac{i}{2} n R T = \\dfrac{5}{2} p V = \\dfrac{5}{2} \\cdot 10^5 \\cdot 10 \\cdot 10^{-3} = 2500\\text{ J} = 2{,}5\\text{ kJ}$. Đáp án chuẩn SBT: **B**.',
-  },
-  {
-    id: 'sbt-ch5-11',
-    sbtKey: 'ch5-11',
-    chapter: 5,
-    number: 11,
-    topic: 'thermo',
-    text: 'Xác định độ biến thiên nội năng của khối khí đơn nguyên tử từ trạng thái $(V_1 = 10\\text{ lít}, p_1 = 1{,}5 \\cdot 10^5\\text{ Pa})$ đến $(V_2 = 20\\text{ lít}, p_2 = 0{,}5 \\cdot 10^5\\text{ Pa})$.',
-    options: [
-      '$\\Delta U = 1150\\text{ J}$.',
-      '$\\Delta U = -750\\text{ J}$.',
-      '$\\Delta U = -1150\\text{ J}$.',
-      '$\\Delta U = 750\\text{ J}$.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Khí đơn nguyên tử có $i = 3$: $\\Delta U = \\dfrac{3}{2}(p_2 V_2 - p_1 V_1) = 1{,}5 \\cdot (0{,}5 \\cdot 10^5 \\cdot 0{,}02 - 1{,}5 \\cdot 10^5 \\cdot 0{,}01) = 1{,}5 \\cdot (1000 - 1500) = -750\\text{ J}$. Đáp án chuẩn SBT: **B**.',
-  },
-  {
     id: 'sbt-ch5-12',
     sbtKey: 'ch5-12',
     chapter: 5,
@@ -258,40 +229,6 @@ export const SBT_CH5_QUESTIONS: SbtQuestion[] = [
     correctIndex: 2,
     explanation:
       'Khí $\\text{O}_2$ lưỡng nguyên tử có $\\gamma = 1{,}4$. Theo phương trình đoạn nhiệt: $\\dfrac{T_f}{T_i} = \\left(\\dfrac{V_i}{V_f}\\right)^{\\gamma - 1} = \\left(\\dfrac{0{,}30}{0{,}60}\\right)^{0{,}4} = 0{,}5^{0{,}4} \\approx 0{,}758$. Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch5-22',
-    sbtKey: 'ch5-22',
-    chapter: 5,
-    number: 22,
-    topic: 'thermo',
-    text: 'Một mol khí lý tưởng ở trạng thái ban đầu $(P_1, V_1, T)$ biến đổi đẳng nhiệt đến áp suất $P_2 = P_1/2$ thì:',
-    options: [
-      'Công và nhiệt trao đổi lẫn nhau.',
-      '$A = -R T \\ln 2$.',
-      '$Q = R T \\ln 2$.',
-      'Cả 3 câu trên đều đúng.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Quá trình đẳng nhiệt có $\\Delta U = 0 \\Rightarrow Q = -A$, đồng thời $V_2/V_1 = P_1/P_2 = 2$ nên $A = -R T \\ln 2$ và $Q = R T \\ln 2$. Cả ba ý A, B, C đều đúng. Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch5-24',
-    sbtKey: 'ch5-24',
-    chapter: 5,
-    number: 24,
-    topic: 'thermo',
-    text: 'Sau quá trình biến đổi, khối khí lý tưởng trở về trạng thái ban đầu của nó. Diễn biến nào sau đây có thể xảy ra?',
-    options: [
-      'Quá trình là đoạn nhiệt và khí sinh công $100\\text{ J}$.',
-      'Khí không thực hiện công nhưng hấp thu nhiệt $100\\text{ J}$.',
-      'Khí thực hiện công $100\\text{ J}$ và hấp thu nhiệt $100\\text{ J}$.',
-      'Khí thực hiện công $100\\text{ J}$ và tỏa nhiệt $100\\text{ J}$.',
-    ],
-    correctIndex: 2,
-    explanation:
-      'Khi trở về trạng thái ban đầu (chu trình), $\\Delta U = 0 \\Rightarrow Q + A = 0$. Nếu khí thực hiện công ($A = -100\\text{ J}$) thì phải hấp thu nhiệt $Q = +100\\text{ J}$. Đáp án chuẩn SBT: **C**.',
   },
   {
     id: 'sbt-ch5-25',
@@ -541,40 +478,6 @@ export const SBT_CH5_QUESTIONS: SbtQuestion[] = [
       'Theo nguyên lý I cho chu trình máy lạnh: $|Q_1| = Q_2 + A$. Nhưng ở đây $Q_2 + A = 800 + 600 = 1400\\text{ J} \\neq 1300\\text{ J}$, nên vi phạm nguyên lý I nhiệt động học. Đáp án chuẩn SBT: **A**.',
   },
   {
-    id: 'sbt-ch5-50',
-    sbtKey: 'ch5-50',
-    chapter: 5,
-    number: 50,
-    topic: 'thermo',
-    text: 'Công $A$ và chu trình động cơ nhiệt trong đồ thị $P - V$ có tính chất:',
-    options: [
-      '$A > 0$, thuận chiều kim đồng hồ.',
-      '$A < 0$, thuận chiều kim đồng hồ.',
-      '$A > 0$, nghịch chiều kim đồng hồ.',
-      '$A < 0$, nghịch chiều kim đồng hồ.',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Động cơ nhiệt sinh công ra ngoài nên công hệ nhận $A < 0$, và trên giản đồ $P - V$ chu trình diễn ra theo chiều thuận kim đồng hồ. Đáp án chuẩn SBT: **B**.',
-  },
-  {
-    id: 'sbt-ch5-51',
-    sbtKey: 'ch5-51',
-    chapter: 5,
-    number: 51,
-    topic: 'thermo',
-    text: 'Tổng $Q$ và chu trình máy lạnh trong đồ thị $T - S$ có tính chất:',
-    options: [
-      '$Q > 0$, thuận chiều kim đồng hồ.',
-      '$Q < 0$, thuận chiều kim đồng hồ.',
-      '$Q > 0$, nghịch chiều kim đồng hồ.',
-      '$Q < 0$, nghịch chiều kim đồng hồ.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Máy lạnh nhận công từ ngoài ($A > 0$) nên sau một chu trình $Q = -A < 0$, và trên giản đồ $T - S$ chu trình chạy ngược chiều kim đồng hồ. Đáp án chuẩn SBT: **D**.',
-  },
-  {
     id: 'sbt-ch5-52',
     sbtKey: 'ch5-52',
     chapter: 5,
@@ -609,23 +512,6 @@ export const SBT_CH5_QUESTIONS: SbtQuestion[] = [
     correctIndex: 2,
     explanation:
       '$T_2 = 17 + 273 = 290\\text{ K}$, $T_1 = 37 + 273 = 310\\text{ K}$. Hệ số làm lạnh Carnot: $\\varepsilon = \\dfrac{T_2}{T_1 - T_2} = \\dfrac{290}{310 - 290} = 14{,}5$. Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch5-56',
-    sbtKey: 'ch5-56',
-    chapter: 5,
-    number: 56,
-    topic: 'thermo',
-    text: 'Nguyên lý làm lạnh trong các máy lạnh phổ dụng hiện nay là:',
-    options: [
-      'Sự nén đoạn nhiệt khí lý tưởng.',
-      'Sự giãn nở đoạn nhiệt khí lý tưởng.',
-      'Sự giãn nở đoạn nhiệt khí thực.',
-      'Một nguyên lý khác với A, B, C.',
-    ],
-    correctIndex: 2,
-    explanation:
-      'Các máy lạnh phổ dụng hoạt động dựa trên quá trình giãn nở đoạn nhiệt (tiết lưu / bay hơi) của môi chất làm lạnh (khí thực). Đáp án chuẩn SBT: **C**.',
   },
   {
     id: 'sbt-ch5-57',
@@ -763,42 +649,6 @@ export const SBT_CH5_QUESTIONS: SbtQuestion[] = [
     correctIndex: 2,
     explanation:
       'Khí lưỡng nguyên tử có $i = 5$, $C_{mP} = \\dfrac{7}{2} R$. Trong quá trình đẳng áp: $\\dfrac{|A|}{Q} = \\dfrac{n R \\Delta T}{n C_{mP} \\Delta T} = \\dfrac{R}{(7/2) R} = \\dfrac{2}{7}$. Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch5-72',
-    sbtKey: 'ch5-72',
-    chapter: 5,
-    number: 72,
-    topic: 'thermo',
-    text: 'Đề bài các câu 71 – 72: Xác định phần nhiệt chuyển thành công của khối khí lý tưởng lưỡng nguyên tử khi:\n\nKhí giãn nở đẳng nhiệt:',
-    options: ['$A/Q = 1$.', '$A/Q = 2/5$.', '$A/Q = 2/7$.', '$A/Q = 5/7$.'],
-    correctIndex: 0,
-    explanation:
-      'Trong quá trình giãn đẳng nhiệt, $\\Delta U = 0$ nên toàn bộ nhiệt lượng nhận vào đều chuyển thành công ($|A|/Q = 1$). Đáp án chuẩn SBT: **A**.',
-  },
-  {
-    id: 'sbt-ch5-73',
-    sbtKey: 'ch5-73',
-    chapter: 5,
-    number: 73,
-    topic: 'thermo',
-    text: 'Đề bài các câu 73 – 74: Cho $1\\text{ g}$ Nitơ lỏng ở nhiệt độ $-196^\\circ\\text{C}$ (điểm sôi của Nitơ) và áp suất $1\\text{ atm}$ bay hơi đến $20^\\circ\\text{C}$ cùng áp suất. Nhiệt hóa hơi bằng $47{,}6\\text{ cal/g}$. Nhiệt dung mol đẳng áp bằng $7{,}0\\text{ cal/mol}\\cdot\\text{K}$. Xác định:\n\nĐộ biến thiên entropy đến trạng thái bay hơi hoàn toàn tại điểm sôi:',
-    options: ['$0{,}62\\text{ cal/K}$.', '$0{,}72\\text{ cal/K}$.', '$0{,}82\\text{ cal/K}$.', 'Không có câu đúng.'],
-    correctIndex: 0,
-    explanation:
-      'Nhiệt độ sôi $T_1 = -196 + 273 = 77\\text{ K}$. Biến thiên entropy khi bay hơi tại điểm sôi: $\\Delta S_1 = \\dfrac{m L}{T_1} = \\dfrac{1 \\cdot 47{,}6}{77} \\approx 0{,}62\\text{ cal/K}$. Đáp án chuẩn SBT: **A**.',
-  },
-  {
-    id: 'sbt-ch5-74',
-    sbtKey: 'ch5-74',
-    chapter: 5,
-    number: 74,
-    topic: 'thermo',
-    text: 'Đề bài các câu 73 – 74: Cho $1\\text{ g}$ Nitơ lỏng ở nhiệt độ $-196^\\circ\\text{C}$ (điểm sôi của Nitơ) và áp suất $1\\text{ atm}$ bay hơi đến $20^\\circ\\text{C}$ cùng áp suất. Nhiệt hóa hơi bằng $47{,}6\\text{ cal/g}$. Nhiệt dung mol đẳng áp bằng $7{,}0\\text{ cal/mol}\\cdot\\text{K}$. Xác định:\n\nĐộ biến thiên toàn phần của quá trình:',
-    options: ['$0{,}95\\text{ cal/K}$.', '$0{,}72\\text{ cal/K}$.', '$0{,}64\\text{ cal/K}$.', '$1{,}97\\text{ cal/K}$.'],
-    correctIndex: 0,
-    explanation:
-      'Đun nóng đẳng áp $n = \\dfrac{1}{28}\\text{ mol}$ khí $\\text{N}_2$ từ $77\\text{ K}$ lên $293\\text{ K}$: $\\Delta S_2 = n C_{mP} \\ln\\dfrac{293}{77} = \\dfrac{1}{28} \\cdot 7{,}0 \\cdot \\ln\\dfrac{293}{77} \\approx 0{,}334\\text{ cal/K}$. Tổng $\\Delta S = 0{,}618 + 0{,}334 \\approx 0{,}95\\text{ cal/K}$. Đáp án chuẩn SBT: **A**.',
   },
   {
     id: 'sbt-ch5-93',

@@ -11,19 +11,23 @@ import {
   Sparkles,
   Flame,
   Target,
+  FileCheck2,
+  Globe,
 } from 'lucide-react';
-import { SbtQuestion, SbtSection } from '../types';
+import { ChapterBankItem, Question, SbtQuestion, SbtSection } from '../types';
 import { SBT_PROBLEM_KEY } from '../data/sbtChecklist';
 import { SBT_EXAM_MATCH_BY_KEY } from '../data/sbtExamMatches';
 import { TOPIC_META } from '../data/constants';
 import { MathText } from './MathText';
+import { QuestionDiagram } from './QuestionDiagram';
 
 interface Props {
   section?: SbtSection;
   customKeys?: string[];
+  customItems?: ChapterBankItem[];
   customTitle?: string;
   initialKey: string;
-  questionsByKey: Record<string, SbtQuestion>;
+  questionsByKey?: Record<string, SbtQuestion | Question>;
   completedSbtSet: Set<string>;
   bookmarkedIds: string[];
   onToggleBookmark: (id: string) => void;
@@ -33,40 +37,78 @@ interface Props {
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
+function resolveQuestionImageUrl(url: string): string {
+  return url.includes('/')
+    ? `${import.meta.env.BASE_URL}${url}`
+    : `${import.meta.env.BASE_URL}sbt-figs/${url}`;
+}
+
 export const SbtQuestionModal: React.FC<Props> = ({
   section,
   customKeys,
+  customItems,
   customTitle,
   initialKey,
-  questionsByKey,
+  questionsByKey = {},
   completedSbtSet,
   bookmarkedIds,
   onToggleBookmark,
   onMarkSbtDone,
   onClose,
 }) => {
+  const hasCustomItems = Boolean(customItems && customItems.length > 0);
+
   const sectionKeys = useMemo(() => {
+    if (customItems && customItems.length > 0) {
+      return customItems.map((it) => it.id);
+    }
     if (customKeys && customKeys.length > 0) return customKeys;
     if (section) {
       return section.problems.map((num) => SBT_PROBLEM_KEY(section.chapter, num));
     }
     return [initialKey];
-  }, [customKeys, section, initialKey]);
+  }, [customItems, customKeys, section, initialKey]);
 
   const [currentIdx, setCurrentIdx] = useState(() => {
+    if (customItems && customItems.length > 0) {
+      const idx = customItems.findIndex(
+        (it) =>
+          it.id === initialKey ||
+          it.question.id === initialKey ||
+          it.question.sbtKey === initialKey
+      );
+      return idx >= 0 ? idx : 0;
+    }
     const idx = sectionKeys.indexOf(initialKey);
     return idx >= 0 ? idx : 0;
   });
   const [selectedByKey, setSelectedByKey] = useState<Record<string, number>>({});
   const [zoomImg, setZoomImg] = useState(false);
 
-  const currentKey = sectionKeys[currentIdx] ?? initialKey;
-  const question = questionsByKey[currentKey];
+  const activeBankItem = hasCustomItems ? customItems?.[currentIdx] : undefined;
+  const currentKey = activeBankItem?.id ?? sectionKeys[currentIdx] ?? initialKey;
+  const question = activeBankItem?.question ?? questionsByKey[currentKey];
+  const progressKey = activeBankItem
+    ? activeBankItem.source === 'sbt'
+      ? (activeBankItem.question.sbtKey ?? activeBankItem.id)
+      : activeBankItem.id
+    : (question?.sbtKey ?? currentKey);
+
   const currentNum = question?.number ?? (section?.problems[currentIdx] ?? currentKey);
-  const currentChapter = question?.chapter ?? section?.chapter ?? '';
+  const currentChapter =
+    activeBankItem?.chapter ??
+    (question as SbtQuestion | undefined)?.chapter ??
+    section?.chapter ??
+    '';
+  const sourceType = activeBankItem?.source ?? 'sbt';
+  const sourceLabel = activeBankItem?.sourceLabel ?? 'SBT Vật Lý 1';
   const chosen = selectedByKey[currentKey];
-  const isDone = completedSbtSet.has(currentKey);
-  const examMatch = SBT_EXAM_MATCH_BY_KEY[currentKey];
+  const isDone = completedSbtSet.has(progressKey);
+  const examMatch =
+    activeBankItem?.sbtMatch ??
+    (question?.sbtKey ? SBT_EXAM_MATCH_BY_KEY[question.sbtKey] : SBT_EXAM_MATCH_BY_KEY[currentKey]);
+  const figureRef = (question as SbtQuestion | undefined)?.figureRef;
+
   const topicMeta = question
     ? TOPIC_META[question.topic]
     : section
@@ -95,7 +137,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
     if (!question) return;
     setSelectedByKey((prev) => ({ ...prev, [currentKey]: optIdx }));
     if (optIdx === question.correctIndex && !isDone) {
-      onMarkSbtDone(currentKey, true);
+      onMarkSbtDone(progressKey, true);
     }
   };
 
@@ -103,7 +145,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`SBT Chương ${currentChapter} Bài ${currentNum}`}
+      aria-label={`Chương ${currentChapter} ${sourceType === 'official-exam' ? 'Câu' : 'Bài'} ${currentNum}`}
       className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/65 p-3 backdrop-blur-xs sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -114,11 +156,26 @@ export const SbtQuestionModal: React.FC<Props> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-stone-50/80 px-5 py-3.5 dark:border-stone-800 dark:bg-stone-950/60">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${topicMeta.badgeClass}`}>
-              Chương {currentChapter} • Bài {currentNum}
+              Chương {currentChapter} • {sourceType === 'official-exam' ? `Câu ${currentNum}` : `Bài ${currentNum}`}
             </span>
             <span className="text-xs font-semibold text-stone-600 dark:text-stone-400">
               {customTitle ?? section?.subtopic ?? 'SBT Đã Ra Thi'} ({currentIdx + 1}/{sectionKeys.length})
             </span>
+
+            {sourceType === 'official-exam' && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 dark:border-indigo-700/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <FileCheck2 className="h-3 w-3" />
+                {sourceLabel}
+              </span>
+            )}
+
+            {activeBankItem?.language === 'en' && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-900 dark:border-sky-700/60 dark:bg-sky-950/60 dark:text-sky-300">
+                <Globe className="h-3 w-3" />
+                OISP (EN)
+              </span>
+            )}
+
             {examMatch && (
               <span
                 className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
@@ -140,6 +197,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
                 )}
               </span>
             )}
+
             {isDone && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
                 <CheckCircle2 className="h-3 w-3" />
@@ -179,11 +237,11 @@ export const SbtQuestionModal: React.FC<Props> = ({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {!question ? (
             <div className="rounded-xl border border-stone-200 bg-stone-50 p-6 text-center text-sm text-stone-600 dark:border-stone-800 dark:bg-stone-800/40 dark:text-stone-400">
-              Không tìm thấy dữ liệu cho bài {currentKey}.
+              Không tìm thấy dữ liệu cho câu {currentKey}.
             </div>
           ) : (
             <div className="space-y-4">
-              {examMatch && (
+              {examMatch ? (
                 <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-xs dark:border-amber-800/50 dark:bg-amber-950/25">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-amber-900 dark:text-amber-300">
@@ -206,10 +264,26 @@ export const SbtQuestionModal: React.FC<Props> = ({
                     </p>
                   )}
                 </div>
+              ) : (
+                sourceType === 'official-exam' && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3 text-xs dark:border-indigo-800/50 dark:bg-indigo-950/25">
+                    <span className="font-bold text-indigo-950 dark:text-indigo-200">
+                      Trích nguyên văn từ đề thi chính thức HCMUT: {sourceLabel}
+                    </span>
+                    {question.lo && (
+                      <span className="rounded border border-indigo-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-indigo-800 dark:border-indigo-700 dark:bg-stone-900 dark:text-indigo-300">
+                        {question.lo}
+                      </span>
+                    )}
+                  </div>
+                )
               )}
+
               <div className="text-base leading-relaxed text-stone-900 dark:text-stone-100">
                 <MathText text={question.text} />
               </div>
+
+              {question.diagramKey && <QuestionDiagram diagramKey={question.diagramKey} />}
 
               {question.imageUrl && (
                 <figure className="relative flex flex-col items-center rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-700">
@@ -222,15 +296,15 @@ export const SbtQuestionModal: React.FC<Props> = ({
                     {zoomImg ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
                   </button>
                   <img
-                    src={`${import.meta.env.BASE_URL}sbt-figs/${question.imageUrl}`}
-                    alt={question.figureCaption || question.figureRef || `Hình bài ${currentNum}`}
+                    src={resolveQuestionImageUrl(question.imageUrl)}
+                    alt={question.figureCaption || figureRef || `Hình minh họa câu ${currentNum}`}
                     className={`w-auto rounded object-contain transition-all ${
                       zoomImg ? 'max-h-[460px]' : 'max-h-60'
                     }`}
                   />
-                  {(question.figureCaption || question.figureRef) && (
+                  {(question.figureCaption || figureRef) && (
                     <figcaption className="mt-1.5 text-xs font-medium text-stone-500">
-                      {question.figureCaption || question.figureRef} (SBT Vật Lý 1)
+                      {question.figureCaption || figureRef} ({sourceLabel})
                     </figcaption>
                   )}
                 </figure>
@@ -293,7 +367,8 @@ export const SbtQuestionModal: React.FC<Props> = ({
                   <div className="mb-1 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
                       <Sparkles className="h-3.5 w-3.5" />
-                      Đáp án chuẩn SBT: {OPTION_LABELS[question.correctIndex]}
+                      Đáp án chuẩn ({sourceType === 'official-exam' ? sourceLabel : 'SBT'}):{' '}
+                      {OPTION_LABELS[question.correctIndex]}
                     </span>
                     {chosen === question.correctIndex && (
                       <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
@@ -312,7 +387,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-stone-50/80 px-5 py-3 dark:border-stone-800 dark:bg-stone-950/60">
           <button
             type="button"
-            onClick={() => onMarkSbtDone(currentKey, !isDone)}
+            onClick={() => onMarkSbtDone(progressKey, !isDone)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
               isDone
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
@@ -331,7 +406,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
               className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-40 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
             >
               <ChevronLeft className="h-4 w-4" />
-              Bài trước
+              {sourceType === 'official-exam' ? 'Câu trước' : 'Bài trước'}
             </button>
             <button
               type="button"
@@ -339,7 +414,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
               onClick={() => setCurrentIdx((i) => Math.min(sectionKeys.length - 1, i + 1))}
               className="inline-flex items-center gap-1 rounded-lg bg-amber-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-40 dark:bg-amber-600 dark:hover:bg-amber-500"
             >
-              Bài tiếp
+              {sourceType === 'official-exam' ? 'Câu tiếp' : 'Bài tiếp'}
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>

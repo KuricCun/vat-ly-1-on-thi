@@ -98,12 +98,14 @@ export interface ConstantItem {
 export interface FormulaItem {
   id: string;
   topic: TopicId;
+  chapter: 4 | 5 | 6 | 7 | 8;
   subtopic: string;
   title: string;
   latex: string;
   variables: string[];
   tip?: string;
   frequency?: 'high' | 'medium';
+  examRefs: string[];
 }
 
 export interface TheoryTrap {
@@ -118,6 +120,8 @@ export interface Question {
   id: string;
   number: number;
   topic: TopicId;
+  chapter?: 4 | 5 | 6 | 7 | 8;
+  examSource?: string;
   lo?: string;
   text: string;
   options: [string, string, string, string];
@@ -146,6 +150,18 @@ export interface SbtExamMatch {
   examRefs: string[];
   officialSnippet?: string;
   frequency: ExamFrequency;
+}
+
+export type ChapterBankSource = 'official-exam' | 'sbt';
+
+export interface ChapterBankItem {
+  id: string;
+  chapter: 4 | 5 | 6 | 7 | 8;
+  source: ChapterBankSource;
+  sourceLabel: string;
+  language: 'vi' | 'en';
+  question: Question;
+  sbtMatch?: SbtExamMatch;
 }
 
 export interface ExamSet {

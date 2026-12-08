@@ -28,6 +28,12 @@ interface Props {
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
+function resolveQuestionImageUrl(url: string): string {
+  return url.includes('/')
+    ? `${import.meta.env.BASE_URL}${url}`
+    : `${import.meta.env.BASE_URL}sbt-figs/${url}`;
+}
+
 export const ExamSession: React.FC<Props> = ({
   exam,
   mode,
@@ -241,6 +247,16 @@ export const ExamSession: React.FC<Props> = ({
                 >
                   {TOPIC_META[currentQ.topic].shortLabel}
                 </span>
+                {currentQ.chapter && (
+                  <span className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                    Ch.{currentQ.chapter}
+                  </span>
+                )}
+                {currentQ.examSource && (
+                  <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
+                    {currentQ.examSource}
+                  </span>
+                )}
                 {currentQ.lo && (
                   <span className="font-mono text-xs text-stone-400">{currentQ.lo}</span>
                 )}
@@ -286,7 +302,7 @@ export const ExamSession: React.FC<Props> = ({
             {currentQ.imageUrl && (
               <figure className="my-4 flex flex-col items-center rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-700">
                 <img
-                  src={`${import.meta.env.BASE_URL}sbt-figs/${currentQ.imageUrl}`}
+                  src={resolveQuestionImageUrl(currentQ.imageUrl)}
                   alt={currentQ.figureCaption || `Hình minh họa câu ${currentQ.number}`}
                   className="max-h-72 w-auto rounded object-contain"
                   loading="lazy"

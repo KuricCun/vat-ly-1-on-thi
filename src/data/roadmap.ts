@@ -42,17 +42,17 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd1-t2',
-        title: 'Giải SBT Ch.4: Phương trình trạng thái',
+        title: 'Giải SBT Ch.4: Phương trình trạng thái (19 bài)',
         detail:
-          'Hoàn thành nhóm bài 1, 3, 5–7, 12, 14, 16, 21, 23–26, 29–31, 36, 37, 76–78, 93, 96, 104.',
+          'Hoàn thành nhóm bài 1, 6, 12, 14, 16, 21, 23–26, 29–31, 36, 37, 76–78, 93.',
         sbtRef: 'ch4-state',
         audience: 'all',
       },
       {
         id: 'd1-t3',
-        title: 'Giải SBT Ch.4: Thuyết động học phân tử',
+        title: 'Giải SBT Ch.4: Thuyết động học phân tử (11 bài)',
         detail:
-          'Làm trọn 14 bài (43, 44, 46–53, 110, 111, 113, 114) về mật độ phân tử, áp suất và động năng tịnh tiến.',
+          'Làm trọn 11 bài (43, 44, 47, 50–53, 110, 111, 113, 114) về mật độ phân tử, áp suất và động năng tịnh tiến.',
         sbtRef: 'ch4-kinetic',
         audience: 'all',
       },
@@ -83,17 +83,17 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd2-t2',
-        title: 'Giải SBT Ch.4: Nội năng (12 bài)',
+        title: 'Giải SBT Ch.4: Nội năng (9 bài)',
         detail:
-          'Làm sạch các bài 54, 57, 59, 61–64, 70–72, 120, 121; chú ý bài toán trộn khí đẳng tích và biến đổi bậc tự do.',
+          'Làm sạch các bài 54, 62–64, 70–72, 120, 121; chú ý bài toán trộn khí đẳng tích và biến đổi bậc tự do.',
         sbtRef: 'ch4-energy',
         audience: 'all',
       },
       {
         id: 'd2-t3',
-        title: 'Giải SBT Ch.5: Nguyên lý 1 (19 bài)',
+        title: 'Giải SBT Ch.5: Nguyên lý 1 (15 bài)',
         detail:
-          'Xử lý trọn vẹn bài 2–12, 16–22, 24 về đẳng tích, đẳng áp, đẳng nhiệt, đoạn nhiệt và quá trình đa biến.',
+          'Xử lý trọn vẹn bài 2–9, 12, 16–21 về đẳng tích, đẳng áp, đẳng nhiệt, đoạn nhiệt và quá trình đa biến.',
         sbtRef: 'ch5-law1',
         audience: 'all',
       },
@@ -116,7 +116,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
     tasks: [
       {
         id: 'd3-t1',
-        title: 'Giải SBT Ch.5: Nguyên lý 2 & Entropy',
+        title: 'Giải SBT Ch.5: Nguyên lý 2 & Entropy (14 bài)',
         detail:
           'Hoàn thành 14 bài (25, 26, 28–34, 37–41). Nhớ: chu trình kín thuận nghịch $\\Delta S = 0$, giãn nở tự do $\\Delta S > 0$.',
         sbtRef: 'ch5-law2',
@@ -124,9 +124,9 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd3-t2',
-        title: 'Giải SBT Ch.5: Máy nhiệt (9 bài)',
+        title: 'Giải SBT Ch.5: Máy nhiệt (6 bài)',
         detail:
-          'Làm bài 47, 48, 50, 51–54, 56–57; phân biệt động cơ nhiệt ($\\eta$) với máy làm lạnh ($\\varepsilon = Q_2/A$).',
+          'Làm bài 47, 48, 52–54, 57; phân biệt động cơ nhiệt ($\\eta$) với máy làm lạnh ($\\varepsilon = Q_2/A$).',
         sbtRef: 'ch5-engine',
         audience: 'all',
       },
@@ -167,7 +167,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
         id: 'd4-t2',
         title: 'Giải SBT Ch.6 phần 1: Lực Coulomb & Vector E',
         detail:
-          'Cày trước nhóm bài 1–23, 25–52, 56–94 trong checklist Chương 6 để thành thạo tích phân mật độ $\\lambda, \\sigma, \\rho$.',
+          'Cày trước nhóm bài 3–11, 13, 16–52, 56–94 trong checklist Chương 6 để thành thạo tích phân mật độ $\\lambda, \\sigma, \\rho$.',
         sbtRef: 'ch6-main',
         audience: 'all',
       },
@@ -198,9 +198,9 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
     tasks: [
       {
         id: 'd5-t1',
-        title: 'Giải SBT Ch.7: Vật dẫn & Điện môi (23 bài)',
+        title: 'Giải SBT Ch.7: Vật dẫn & Điện môi (18 bài)',
         detail:
-          'Hoàn thành bài 1–5, 9, 12–25, 39, 52, 53, 62. Chú ý hai kịch bản chèn điện môi: ngắt nguồn ($Q = \\text{const}$) vs giữ nguồn ($U = \\text{const}$).',
+          'Hoàn thành bài 1–5, 12, 13, 17, 19, 20, 22–25, 39, 52, 53, 62. Chú ý hai kịch bản chèn điện môi: ngắt nguồn ($Q = \\text{const}$) vs giữ nguồn ($U = \\text{const}$).',
         sbtRef: 'ch7-main',
         audience: 'all',
       },
@@ -208,7 +208,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
         id: 'd5-t2',
         title: 'Hoàn tất SBT Ch.6 phần 2: Điện thế & Công',
         detail:
-          'Làm nốt nhóm bài 98–199 trong checklist Ch.6 (liên hệ $\\vec{E} = -\\nabla V$, thế năng hệ điện tích và công dịch chuyển).',
+          'Làm nốt nhóm bài 98–187 trong checklist Ch.6 (liên hệ $\\vec{E} = -\\nabla V$, thế năng hệ điện tích và công dịch chuyển).',
         sbtRef: 'ch6-main',
         audience: 'all',
       },
@@ -247,9 +247,9 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd6-t2',
-        title: 'Giải SBT Ch.8: Toàn bộ bài trọng tâm Từ trường',
+        title: 'Giải SBT Ch.8: Toàn bộ bài trọng tâm Từ trường (44 bài)',
         detail:
-          'Cày 51 bài trọng tâm Chương 8 (1–5, 10–47, 52–85, 94–132), đặc biệt chú ý chiều dòng cảm ứng và năng lượng từ trường.',
+          'Cày 44 bài trọng tâm Chương 8 (1–4, 10–47, 52–85, 94–132), đặc biệt chú ý chiều dòng cảm ứng và năng lượng từ trường.',
         sbtRef: 'ch8-main',
         audience: 'all',
       },
@@ -296,9 +296,9 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd7-t3',
-        title: 'Chinh phục SBT Ch.5 Nâng cao (14 bài)',
+        title: 'Chinh phục SBT Ch.5 Nâng cao (11 bài)',
         detail:
-          'Giải thêm các bài 61–65, 69–74, 93–95 Chương 5 để chắc tay cho câu phân loại điểm 8.5–9+.',
+          'Giải thêm các bài 61–65, 69–71, 93–95 Chương 5 để chắc tay cho câu phân loại điểm 8.5–9+.',
         sbtRef: 'ch5-advanced',
         audience: 'all',
       },

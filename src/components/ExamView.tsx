@@ -10,19 +10,22 @@ import {
   Zap,
   Shuffle,
   Flame,
+  Layers,
 } from 'lucide-react';
 import { ExamAttempt, ExamSet, Question, TopicId, UserProgress } from '../types';
 import { ALL_EXAMS, ALL_QUESTIONS } from '../data/exams';
-import { SBT_CHAPTER_EXAMS } from '../data/sbt';
+import { SBT_ALL_QUESTIONS, SBT_CHAPTER_EXAMS } from '../data/sbt';
+import { SBT_EXAM_TESTED_KEYS } from '../data/sbtExamMatches';
 import {
-  SBT_EXAM_STATS,
-  SBT_EXAM_TESTED_CHAPTER_EXAMS,
-  SBT_EXAM_TESTED_KEYS,
-} from '../data/sbtExamMatches';
+  CHAPTER_BANK_EXAMS,
+  CHAPTER_BANK_ITEMS,
+  CHAPTER_BANK_STATS,
+} from '../data/chapterExamBank';
 import { TOPIC_META } from '../data/constants';
 import { ExamSession } from './ExamSession';
 
 type SprintLanguageFilter = 'all' | 'vi' | 'en';
+type ChapterBankScope = 'combined' | 'sbt-only';
 
 const TOPICS: TopicId[] = ['thermo', 'electrostatics', 'magnetism'];
 
@@ -78,11 +81,23 @@ export const ExamView: React.FC<Props> = ({
   onSyncSolvedSbtKeys,
 }) => {
   const [sprintLang, setSprintLang] = useState<SprintLanguageFilter>('all');
-  const [sbtScope, setSbtScope] = useState<'exam-tested' | 'all'>('exam-tested');
+  const [bankScope, setBankScope] = useState<ChapterBankScope>('combined');
   const [activeSession, setActiveSession] = useState<{
     exam: ExamSet;
     mode: 'exam' | 'practice';
   } | null>(null);
+
+  const allReviewableQuestions = useMemo(() => {
+    const seen = new Set<string>();
+    const combined: Question[] = [];
+    for (const q of [...ALL_QUESTIONS, ...SBT_ALL_QUESTIONS]) {
+      if (!seen.has(q.id)) {
+        seen.add(q.id);
+        combined.push(q);
+      }
+    }
+    return combined;
+  }, []);
 
   const sprintPool = useMemo(() => {
     if (sprintLang === 'all') return ALL_QUESTIONS;
@@ -124,7 +139,7 @@ export const ExamView: React.FC<Props> = ({
     const selected = buildQuickSprintQuestions(sprintPool, 15, 5);
     const langLabel =
       sprintLang === 'all'
-        ? 'Tất cả 140 câu'
+        ? `Tất cả ${ALL_QUESTIONS.length} câu`
         : sprintLang === 'vi'
           ? 'Đại trà (VI)'
           : 'OISP (EN)';
@@ -145,11 +160,13 @@ export const ExamView: React.FC<Props> = ({
 
   useEffect(() => {
     if (autoStartWrong && progress.wrongQuestionIds.length > 0) {
-      const wrongQs = ALL_QUESTIONS.filter((q) => progress.wrongQuestionIds.includes(q.id));
+      const wrongQs = allReviewableQuestions.filter((q) =>
+        progress.wrongQuestionIds.includes(q.id)
+      );
       startCustomSet('wrong-review', 'Ôn Tập Các Câu Làm Sai', wrongQs, 'practice');
       onClearAutoStart?.();
     }
-  }, [autoStartWrong, progress.wrongQuestionIds, onClearAutoStart]);
+  }, [autoStartWrong, progress.wrongQuestionIds, allReviewableQuestions, onClearAutoStart]);
 
   if (activeSession) {
     return (
@@ -159,15 +176,15 @@ export const ExamView: React.FC<Props> = ({
         bookmarkedIds={progress.bookmarkedQuestionIds}
         onToggleBookmark={onToggleBookmark}
         onQuestionAnsweredCorrectly={(q) => {
-          if (q.sbtKey) onSyncSolvedSbtKeys?.([q.sbtKey]);
+          onSyncSolvedSbtKeys?.([q.sbtKey ?? q.id]);
         }}
         onFinish={(attempt, wrongIds, correctIds) => {
           onRecordAttempt(attempt, wrongIds, correctIds);
           if (onSyncSolvedSbtKeys && correctIds.length > 0) {
             const correctSet = new Set(correctIds);
             const keys = activeSession.exam.questions
-              .filter((q) => correctSet.has(q.id) && q.sbtKey)
-              .map((q) => q.sbtKey as string);
+              .filter((q) => correctSet.has(q.id))
+              .map((q) => q.sbtKey ?? q.id);
             if (keys.length > 0) onSyncSolvedSbtKeys(keys);
           }
         }}
@@ -176,10 +193,20 @@ export const ExamView: React.FC<Props> = ({
     );
   }
 
-  const wrongQuestions = ALL_QUESTIONS.filter((q) => progress.wrongQuestionIds.includes(q.id));
-  const bookmarkedQuestions = ALL_QUESTIONS.filter((q) =>
+  const wrongQuestions = allReviewableQuestions.filter((q) =>
+    progress.wrongQuestionIds.includes(q.id)
+  );
+  const bookmarkedQuestions = allReviewableQuestions.filter((q) =>
     progress.bookmarkedQuestionIds.includes(q.id)
   );
+
+  const completedSet = new Set(progress.completedSbtIds);
+  const combinedDoneCount = CHAPTER_BANK_ITEMS.filter((it) =>
+    completedSet.has(it.source === 'sbt' ? (it.question.sbtKey ?? it.id) : it.id)
+  ).length;
+  const sbtOnlyDoneCount = progress.completedSbtIds.filter((k) =>
+    SBT_EXAM_TESTED_KEYS.has(k)
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -269,7 +296,7 @@ export const ExamView: React.FC<Props> = ({
       {/* Main Exams Grid */}
       <section className="space-y-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-          Bộ đề trích từ Tuyển tập 23 Đề Thi HCMUT
+          Bộ đề thi chính thức HCMUT (Đại trà &amp; OISP — {ALL_EXAMS.length} bộ đề)
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {ALL_EXAMS.map((exam) => {
@@ -330,79 +357,79 @@ export const ExamView: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* SBT A1 Chapters 4-8 Exam Bank */}
+      {/* Chapter-by-Chapter Exam Bank (Combined Official + SBT vs SBT Exam-Tested Only) */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-1">
             <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-              {sbtScope === 'exam-tested'
-                ? `Sách Bài Tập Vật Lý 1 A1 — Đã Từng Ra Thi (${SBT_EXAM_STATS.totalKept} câu / 5 chương)`
-                : `Sách Bài Tập Vật Lý 1 A1 — Trọn Bộ Đề Cương (${SBT_EXAM_STATS.totalSbt} câu)`}
+              {bankScope === 'combined'
+                ? `Tổng hợp Đề thi + SBT theo chương (${CHAPTER_BANK_STATS.total} câu / 5 chương)`
+                : `Chỉ SBT đã ra thi theo chương (${CHAPTER_BANK_STATS.sbtCount} bài / 5 chương)`}
             </h2>
-            <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 dark:border-stone-700 dark:bg-stone-800">
+            <div className="inline-flex flex-wrap rounded-lg border border-stone-200 bg-stone-100 p-0.5 dark:border-stone-700 dark:bg-stone-800">
               <button
                 type="button"
-                onClick={() => setSbtScope('exam-tested')}
+                onClick={() => setBankScope('combined')}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                  sbtScope === 'exam-tested'
+                  bankScope === 'combined'
+                    ? 'bg-white text-amber-900 shadow-xs dark:bg-stone-900 dark:text-amber-400'
+                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                }`}
+              >
+                <Layers className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                Tổng hợp Đề thi + SBT theo chương ({CHAPTER_BANK_STATS.total} câu)
+              </button>
+              <button
+                type="button"
+                onClick={() => setBankScope('sbt-only')}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                  bankScope === 'sbt-only'
                     ? 'bg-white text-amber-900 shadow-xs dark:bg-stone-900 dark:text-amber-400'
                     : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
                 }`}
               >
                 <Flame className="h-3 w-3 text-amber-600 dark:text-amber-400" />
-                Đã từng ra thi ({SBT_EXAM_STATS.totalKept} câu)
-              </button>
-              <button
-                type="button"
-                onClick={() => setSbtScope('all')}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                  sbtScope === 'all'
-                    ? 'bg-white text-amber-900 shadow-xs dark:bg-stone-900 dark:text-amber-400'
-                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
-                }`}
-              >
-                Trọn bộ SBT ({SBT_EXAM_STATS.totalSbt} câu)
+                Chỉ SBT đã ra thi ({CHAPTER_BANK_STATS.sbtCount} câu)
               </button>
             </div>
           </div>
           <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-            {sbtScope === 'exam-tested'
-              ? `Đã tick ${progress.completedSbtIds.filter((k) => SBT_EXAM_TESTED_KEYS.has(k)).length}/${SBT_EXAM_STATS.totalKept} bài ra thi`
-              : `Đã tick ${progress.completedSbtIds.length}/${SBT_EXAM_STATS.totalSbt} bài SBT`}
+            {bankScope === 'combined'
+              ? `Đã hoàn thành ${combinedDoneCount}/${CHAPTER_BANK_STATS.total} câu`
+              : `Đã tick ${sbtOnlyDoneCount}/${CHAPTER_BANK_STATS.sbtCount} bài SBT`}
           </span>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {(sbtScope === 'exam-tested' ? SBT_EXAM_TESTED_CHAPTER_EXAMS : SBT_CHAPTER_EXAMS).map(
-            (exam) => {
-              const completedSet = new Set(progress.completedSbtIds);
-              const doneCount = exam.questions.filter(
-                (q) => q.sbtKey && completedSet.has(q.sbtKey)
-              ).length;
-              const pct =
-                exam.questions.length > 0
-                  ? Math.round((doneCount / exam.questions.length) * 100)
-                  : 0;
 
-              return (
-                <div
-                  key={exam.id}
-                  className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 transition hover:border-emerald-600/40 dark:border-stone-800 dark:bg-stone-900"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`rounded-md px-2.5 py-0.5 font-mono text-xs font-bold ${
-                          sbtScope === 'exam-tested'
-                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300'
-                            : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300'
-                        }`}
-                      >
-                        {exam.code}
-                      </span>
-                      <span className="font-mono text-xs font-bold text-stone-600 dark:text-stone-400">
-                        {doneCount}/{exam.questions.length} ({pct}%)
-                      </span>
-                    </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {(bankScope === 'combined' ? CHAPTER_BANK_EXAMS : SBT_CHAPTER_EXAMS).map((exam) => {
+            const doneCount = exam.questions.filter((q) =>
+              completedSet.has(q.sbtKey ?? q.id)
+            ).length;
+            const pct =
+              exam.questions.length > 0
+                ? Math.round((doneCount / exam.questions.length) * 100)
+                : 0;
+
+            return (
+              <div
+                key={exam.id}
+                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 transition hover:border-emerald-600/40 dark:border-stone-800 dark:bg-stone-900"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`rounded-md px-2.5 py-0.5 font-mono text-xs font-bold ${
+                        bankScope === 'combined'
+                          ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300'
+                          : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300'
+                      }`}
+                    >
+                      {exam.code}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-stone-600 dark:text-stone-400">
+                      {doneCount}/{exam.questions.length} ({pct}%)
+                    </span>
+                  </div>
                   <h3 className="mt-2.5 text-sm font-bold text-stone-900 dark:text-stone-100">
                     {exam.title}
                   </h3>

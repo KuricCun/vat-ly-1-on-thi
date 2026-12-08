@@ -17,10 +17,12 @@ import {
 import { NavTab, TopicId, UserProgress } from '../types';
 import { TOPIC_META } from '../data/constants';
 import { ALL_QUESTIONS } from '../data/exams';
+import { THEORY_TRAPS } from '../data/formulas';
 import { FLASHCARDS } from '../data/flashcards';
 import { TOTAL_ROADMAP_TASKS } from '../data/roadmap';
 import { TOTAL_SBT_PROBLEMS } from '../data/sbtChecklist';
-import { SBT_EXAM_STATS, SBT_EXAM_TESTED_KEYS } from '../data/sbtExamMatches';
+import { SBT_EXAM_TESTED_KEYS } from '../data/sbtExamMatches';
+import { CHAPTER_BANK_ITEMS, CHAPTER_BANK_STATS } from '../data/chapterExamBank';
 
 interface Props {
   progress: UserProgress;
@@ -69,16 +71,20 @@ export const DashboardView: React.FC<Props> = ({
     TOTAL_ROADMAP_TASKS > 0
       ? Math.min(100, Math.round((progress.completedRoadmapIds.length / TOTAL_ROADMAP_TASKS) * 100))
       : 0;
+
+  const completedSet = new Set(progress.completedSbtIds);
+  const sbtDoneCount = progress.completedSbtIds.filter((k) => SBT_EXAM_TESTED_KEYS.has(k)).length;
   const sbtPct =
     TOTAL_SBT_PROBLEMS > 0
-      ? Math.min(100, Math.round((progress.completedSbtIds.length / TOTAL_SBT_PROBLEMS) * 100))
+      ? Math.min(100, Math.round((sbtDoneCount / TOTAL_SBT_PROBLEMS) * 100))
       : 0;
-  const examTestedDone = progress.completedSbtIds.filter((k) =>
-    SBT_EXAM_TESTED_KEYS.has(k)
+
+  const bankDoneCount = CHAPTER_BANK_ITEMS.filter((it) =>
+    completedSet.has(it.source === 'sbt' ? (it.question.sbtKey ?? it.id) : it.id)
   ).length;
-  const examTestedPct =
-    SBT_EXAM_STATS.totalKept > 0
-      ? Math.min(100, Math.round((examTestedDone / SBT_EXAM_STATS.totalKept) * 100))
+  const bankPct =
+    CHAPTER_BANK_STATS.total > 0
+      ? Math.min(100, Math.round((bankDoneCount / CHAPTER_BANK_STATS.total) * 100))
       : 0;
 
   return (
@@ -96,8 +102,9 @@ export const DashboardView: React.FC<Props> = ({
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-amber-100/90 sm:text-base">
               Tổng hợp <strong>{ALL_QUESTIONS.length} câu hỏi chuẩn đề thi thật</strong> (HK251,
-              HK241, HK221–HK191, BKEL Quiz &amp; Physics A1) kèm lời giải chi tiết KaTeX, chuỗi
-              video bài giảng YouTube, 6 bài tự luận mẫu cô Miền &amp; sổ tay công thức 3 chương.
+              HK241, HK232, HK212 OISP, HK221–HK191, BKEL Quiz &amp; Physics A1) cùng{' '}
+              <strong>{TOTAL_SBT_PROBLEMS} bài SBT đã ra thi</strong> kèm lời giải chi tiết KaTeX,
+              sổ tay công thức chuẩn đề &amp; video bài giảng.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <button
@@ -109,18 +116,18 @@ export const DashboardView: React.FC<Props> = ({
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
+                onClick={onOpenSbtExamTested}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-300/60 bg-amber-500/20 px-4 py-2.5 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/30"
+              >
+                <Flame className="h-4 w-4 text-amber-300" />
+                Ôn Câu Đã Ra Thi ({CHAPTER_BANK_STATS.total})
+              </button>
+              <button
                 onClick={() => onNavigate('formulas')}
                 className="inline-flex items-center gap-2 rounded-lg border border-amber-200/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
               >
                 <BookOpen className="h-4 w-4" />
                 Sổ Tay Công Thức
-              </button>
-              <button
-                onClick={onOpenSbtExamTested}
-                className="inline-flex items-center gap-2 rounded-lg border border-amber-300/60 bg-amber-500/20 px-4 py-2.5 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/30"
-              >
-                <Flame className="h-4 w-4 text-amber-300" />
-                SBT Đã Ra Thi ({SBT_EXAM_STATS.totalKept})
               </button>
               <button
                 onClick={() => onNavigate('roadmap')}
@@ -175,7 +182,7 @@ export const DashboardView: React.FC<Props> = ({
             {progress.examAttempts.length}
           </div>
           <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-            Tổng ngân hàng: {ALL_QUESTIONS.length} câu
+            Tổng ngân hàng đề: {ALL_QUESTIONS.length} câu
           </p>
         </div>
 
@@ -232,7 +239,7 @@ export const DashboardView: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* Roadmap & SBT Progress Strip */}
+      {/* Roadmap & Exam-Tested Progress Strip */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <button
           type="button"
@@ -242,7 +249,7 @@ export const DashboardView: React.FC<Props> = ({
           <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
             <span className="flex items-center gap-1.5 font-semibold text-amber-900 dark:text-amber-300">
               <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              SBT Đã Từng Ra Thi (Ch. 4–8)
+              Ôn Câu Đã Ra Thi (Ch. 4–8)
             </span>
             <span className="inline-flex items-center gap-1 font-semibold text-amber-800 transition group-hover:translate-x-0.5 dark:text-amber-400">
               Ôn ngay
@@ -251,16 +258,19 @@ export const DashboardView: React.FC<Props> = ({
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
-              {examTestedDone}/{SBT_EXAM_STATS.totalKept} bài
+              {bankDoneCount}/{CHAPTER_BANK_STATS.total} câu
             </span>
             <span className="font-mono text-xs font-bold text-amber-800 dark:text-amber-400">
-              {examTestedPct}%
+              {bankPct}%
             </span>
+          </div>
+          <div className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+            {CHAPTER_BANK_STATS.officialCount} đề thi thật + {CHAPTER_BANK_STATS.sbtCount} SBT ra thi
           </div>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
             <div
               className="h-full rounded-full bg-amber-600 transition-all dark:bg-amber-500"
-              style={{ width: `${examTestedPct}%` }}
+              style={{ width: `${bankPct}%` }}
             />
           </div>
         </button>
@@ -304,7 +314,7 @@ export const DashboardView: React.FC<Props> = ({
           <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
             <span className="flex items-center gap-1.5 font-semibold text-stone-700 dark:text-stone-300">
               <ListChecks className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-              Checklist SBT A1 (Ch. 4–8)
+              Checklist SBT Đã Ra Thi
             </span>
             <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 group-hover:translate-x-0.5 transition dark:text-emerald-400">
               Mở checklist
@@ -313,7 +323,7 @@ export const DashboardView: React.FC<Props> = ({
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
-              {progress.completedSbtIds.length}/{TOTAL_SBT_PROBLEMS} bài
+              {sbtDoneCount}/{TOTAL_SBT_PROBLEMS} bài
             </span>
             <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
               {sbtPct}%
@@ -387,7 +397,8 @@ export const DashboardView: React.FC<Props> = ({
                   1
                 </span>
                 <span>
-                  Đọc kỹ <strong>10 Bẫy lý thuyết</strong> trong Sổ tay (chiếm 35–40% câu L.O.1).
+                  Đọc kỹ <strong>{THEORY_TRAPS.length} Bẫy lý thuyết</strong> trong Sổ tay (chiếm
+                  35–40% câu L.O.1).
                 </span>
               </li>
               <li className="flex gap-2.5">
@@ -395,8 +406,8 @@ export const DashboardView: React.FC<Props> = ({
                   2
                 </span>
                 <span>
-                  Lật hết <strong>26 Flashcards</strong> để nhớ phản xạ nhanh công thức Gauss,
-                  Carnot, Biot-Savart, Lorentz.
+                  Lật hết <strong>{FLASHCARDS.length} Flashcards</strong> để nhớ phản xạ nhanh công
+                  thức Gauss, Carnot, Biot-Savart, Lorentz.
                 </span>
               </li>
               <li className="flex gap-2.5">
@@ -404,8 +415,8 @@ export const DashboardView: React.FC<Props> = ({
                   3
                 </span>
                 <span>
-                  Bấm giờ <strong>90 phút</strong> làm trọn Đề HK251 và HK241, sau đó ôn sạch danh
-                  sách câu sai.
+                  Bấm giờ <strong>90 phút</strong> làm trọn Đề HK251, HK241 và HK232/HK212 OISP, sau
+                  đó ôn sạch danh sách câu sai.
                 </span>
               </li>
             </ol>
@@ -418,7 +429,7 @@ export const DashboardView: React.FC<Props> = ({
             >
               <span className="flex items-center gap-2">
                 <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                Ôn SBT Đã Từng Ra Thi ({SBT_EXAM_STATS.totalKept} câu)
+                Ôn Câu Đã Ra Thi ({CHAPTER_BANK_STATS.total} câu)
               </span>
               <ArrowRight className="h-4 w-4 text-amber-700 dark:text-amber-400" />
             </button>
@@ -428,7 +439,7 @@ export const DashboardView: React.FC<Props> = ({
             >
               <span className="flex items-center gap-2">
                 <Map className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-                Lộ trình 7 ngày &amp; SBT A1
+                Lộ trình 7 ngày &amp; Checklist SBT ({TOTAL_SBT_PROBLEMS})
               </span>
               <ArrowRight className="h-4 w-4 text-stone-400" />
             </button>

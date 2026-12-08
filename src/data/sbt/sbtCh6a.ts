@@ -2,40 +2,6 @@ import { SbtQuestion } from '../../types';
 
 export const SBT_CH6A_QUESTIONS: SbtQuestion[] = [
   {
-    id: 'sbt-ch6-1',
-    sbtKey: 'ch6-1',
-    chapter: 6,
-    number: 1,
-    topic: 'electrostatics',
-    text: 'Điện trường liên quan trực tiếp nhất đến:',
-    options: [
-      'Momen của điện tích thử.',
-      'Động năng của điện tích thử.',
-      'Thế năng của điện tích thử.',
-      'Lực tác động lên điện tích thử.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Điện trường tại một điểm được định nghĩa qua lực điện tác dụng lên điện tích thử: $\\vec{E} = \\dfrac{\\vec{F}}{q_0}$, nên liên quan trực tiếp nhất đến lực tác động lên điện tích thử. Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch6-2',
-    sbtKey: 'ch6-2',
-    chapter: 6,
-    number: 2,
-    topic: 'electrostatics',
-    text: 'Điện tích thử dùng để xác định sự tồn tại của điện trường có tính chất nào sau đây?',
-    options: [
-      'Có điện tích dương.',
-      'Độ lớn điện tích âm.',
-      'Điện tích $1{,}6 \\times 10^{-19}\\text{ C}$.',
-      'Chỉ cần có điện tích khác $0$.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Mọi điện tích thử $q_0 \\ne 0$ (đủ nhỏ để không làm nhiễu điện trường khảo sát) đều chịu lực điện $\\vec{F} = q_0\\vec{E}$ khi đặt trong điện trường, nên chỉ cần có điện tích khác $0$. Đáp án chuẩn SBT: **D**.',
-  },
-  {
     id: 'sbt-ch6-3',
     sbtKey: 'ch6-3',
     chapter: 6,
@@ -169,27 +135,6 @@ export const SBT_CH6A_QUESTIONS: SbtQuestion[] = [
       'Vì $E \\propto \\dfrac{1}{r^2}$ nên khi khoảng cách giảm một nửa ($r\' = 1\\text{ m} = r/2$) thì độ lớn điện trường tăng $2^2 = 4$ lần, bằng $4E$. Đáp án chuẩn SBT: **C**.',
   },
   {
-    id: 'sbt-ch6-12',
-    sbtKey: 'ch6-12',
-    chapter: 6,
-    number: 12,
-    topic: 'electrostatics',
-    text: 'Hai proton $p_1$ và $p_2$ ở trên trục $x$ như Hình 6.16 (từ trái sang phải lần lượt là điểm $1$, proton $p_1$, điểm $2$, proton $p_2$, điểm $3$). Hướng của điện trường ở điểm $1$, $2$ và $3$ tương ứng là:',
-    options: [
-      '$\\rightarrow \\quad \\leftarrow \\quad \\rightarrow$',
-      '$\\leftarrow \\quad \\rightarrow \\quad \\leftarrow$',
-      '$\\leftarrow \\quad \\leftarrow \\quad \\rightarrow$',
-      '$\\leftarrow \\quad \\leftarrow \\quad \\leftarrow$',
-    ],
-    correctIndex: 2,
-    figureRef: 'Hình 6.16',
-    imageUrl: 'ch6-12.jpg',
-    figureCaption: 'Hình 6.16',
-    sourcePdfPage: 294,
-    explanation:
-      'Cả hai proton đều mang điện tích dương nên đường sức hướng ra xa chúng: tại điểm $1$ (bên trái $p_1, p_2$) điện trường hướng sang trái ($\\leftarrow$); tại điểm $3$ (bên phải $p_1, p_2$) hướng sang phải ($\\rightarrow$); tại điểm $2$ (giữa hai proton, gần $p_2$ hơn theo Hình 6.16) điện trường của $p_2$ lớn hơn của $p_1$ nên hướng sang trái ($\\leftarrow$). Đáp án chuẩn SBT: **C**.',
-  },
-  {
     id: 'sbt-ch6-13',
     sbtKey: 'ch6-13',
     chapter: 6,
@@ -205,38 +150,6 @@ export const SBT_CH6A_QUESTIONS: SbtQuestion[] = [
     correctIndex: 0,
     explanation:
       'Tại trung điểm $P$ ($r_1 = r_2 = r/2$), để $\\vec{E}_1 + \\vec{E}_2 = \\vec{0}$ thì $E_1 = E_2 \\Rightarrow |q_1| = |q_2|$ và $\\vec{E}_1, \\vec{E}_2$ ngược chiều nhau, suy ra $q_1$ và $q_2$ phải cùng dấu. Đáp án chuẩn SBT: **A**.',
-  },
-  {
-    id: 'sbt-ch6-14',
-    sbtKey: 'ch6-14',
-    chapter: 6,
-    number: 14,
-    topic: 'electrostatics',
-    text: 'Sơ đồ bên dưới có một hạt tích điện dương $+Q$ và một hạt tích điện âm $-Q$ (Hình 6.17, trong đó $-Q$ ở phía trên, $+Q$ ở phía dưới trên trục thẳng đứng, điểm $P$ nằm bên phải trên đường trung trực của đoạn nối hai điện tích). Điện trường ở điểm $P$ nằm trên đường trung trực của đường thẳng nối hai điện tích là:',
-    options: ['$\\uparrow$', '$\\downarrow$', '$\\rightarrow$', '$\\leftarrow$'],
-    correctIndex: 0,
-    figureRef: 'Hình 6.17',
-    imageUrl: 'ch6-14.jpg',
-    figureCaption: 'Hình 6.17',
-    sourcePdfPage: 294,
-    explanation:
-      'Tại $P$, điện trường do $+Q$ (ở dưới) hướng lên-phải, điện trường do $-Q$ (ở trên) hướng lên-trái với cùng độ lớn. Hai thành phần nằm ngang triệt tiêu nhau, hai thành phần thẳng đứng cùng hướng lên trên ($\\uparrow$). Đáp án chuẩn SBT: **A**.',
-  },
-  {
-    id: 'sbt-ch6-15',
-    sbtKey: 'ch6-15',
-    chapter: 6,
-    number: 15,
-    topic: 'electrostatics',
-    text: 'Sơ đồ dưới có $2$ điện tích dương $+Q$ (Hình 6.18, đặt đối xứng trên trục thẳng đứng, điểm $P$ nằm bên phải trên đường trung trực của đoạn nối hai điện tích). Điện trường ở điểm $P$ nằm trên đường trung trực của đường thẳng nối $2$ điện tích là:',
-    options: ['$\\uparrow$', '$\\downarrow$', '$\\rightarrow$', '$\\leftarrow$'],
-    correctIndex: 2,
-    figureRef: 'Hình 6.18',
-    imageUrl: 'ch6-15.jpg',
-    figureCaption: 'Hình 6.18',
-    sourcePdfPage: 294,
-    explanation:
-      'Tại $P$, điện trường do $+Q$ phía trên hướng xuống-phải, còn do $+Q$ phía dưới hướng lên-phải với cùng độ lớn. Hai thành phần thẳng đứng triệt tiêu nhau, hai thành phần nằm ngang cộng lại hướng sang phải ($\\rightarrow$). Đáp án chuẩn SBT: **C**.',
   },
   {
     id: 'sbt-ch6-16',
@@ -350,23 +263,6 @@ export const SBT_CH6A_QUESTIONS: SbtQuestion[] = [
       'Theo định luật Gauss, mọi mặt cầu đồng tâm nằm bên trong mặt cầu tích điện đều đều bao bọc điện tích $q_{\\text{in}} = 0$, nên điện trường bằng $0$ ở mọi điểm bên trong hình cầu. Đáp án chuẩn SBT: **C**.',
   },
   {
-    id: 'sbt-ch6-23',
-    sbtKey: 'ch6-23',
-    chapter: 6,
-    number: 23,
-    topic: 'electrostatics',
-    text: 'Một hạt điện tích được đặt trong một điện trường với giá trị thay đổi theo tọa độ không gian. Không phát hiện ra lực tác động lên điện tích, điều này đưa đến kết luận:',
-    options: [
-      'Hạt nằm ở vị trí có điện trường bằng $0$.',
-      'Hạt nằm ở vị trí nơi có điện trường có độ lớn khác $0$.',
-      'Hạt đang di chuyển dọc theo đường sức của điện trường.',
-      'Hạt đang di chuyển vuông góc với đường sức của điện trường.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Lực tĩnh điện tác dụng lên hạt mang điện $q \\ne 0$ là $\\vec{F} = q\\vec{E}$. Nếu $\\vec{F} = \\vec{0}$ thì suy ra tại vị trí đặt hạt, điện trường $\\vec{E} = \\vec{0}$. Đáp án chuẩn SBT: **A**.',
-  },
-  {
     id: 'sbt-ch6-25',
     sbtKey: 'ch6-25',
     chapter: 6,
@@ -433,23 +329,6 @@ export const SBT_CH6A_QUESTIONS: SbtQuestion[] = [
     correctIndex: 2,
     explanation:
       'Momen lực do điện trường tác dụng lên lưỡng cực điện là $\\vec{M} = \\vec{p} \\times \\vec{E}$. Theo tính chất tích có hướng, $\\vec{M}$ vuông góc với cả $\\vec{p}$ (momen lưỡng cực) và $\\vec{E}$ (điện trường). Đáp án chuẩn SBT: **C**.',
-  },
-  {
-    id: 'sbt-ch6-34',
-    sbtKey: 'ch6-34',
-    chapter: 6,
-    number: 34,
-    topic: 'electrostatics',
-    text: 'Hai điện tích bằng nhau mới đầu được giữ cách nhau $3{,}2 \\cdot 10^{-3}\\text{ m}$ rồi được thả ra. Gia tốc ban đầu của hạt thứ nhất bằng $7{,}0\\text{ m/s}^2$ và của hạt thứ hai bằng $9{,}0\\text{ m/s}^2$. Nếu khối lượng của hạt thứ nhất bằng $6{,}3 \\times 10^{-7}\\text{ kg}$, khối lượng của hạt thứ hai là:',
-    options: [
-      '$4{,}9 \\times 10^{-7}\\text{ kg}$',
-      '$8{,}1 \\times 10^{-7}\\text{ kg}$',
-      '$6{,}3 \\times 10^{-7}\\text{ kg}$',
-      '$7{,}9 \\times 10^{-7}\\text{ kg}$',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Theo định luật III Newton, độ lớn lực tĩnh điện tác dụng lên hai hạt là bằng nhau: $F = m_1 a_1 = m_2 a_2 \\Rightarrow m_2 = m_1\\dfrac{a_1}{a_2} = 6{,}3 \\times 10^{-7} \\cdot \\dfrac{7{,}0}{9{,}0} = 4{,}9 \\times 10^{-7}\\text{ kg}$. Đáp án chuẩn SBT: **A**.',
   },
   {
     id: 'sbt-ch6-37',
@@ -569,23 +448,6 @@ export const SBT_CH6A_QUESTIONS: SbtQuestion[] = [
     correctIndex: 1,
     explanation:
       'Điện thế trên mặt quả cầu dẫn điện là $V = \\dfrac{kq}{R} \\Rightarrow q = \\dfrac{VR}{k} = \\dfrac{200 \\times 0{,}15}{9 \\times 10^9} = \\dfrac{1}{3} \\times 10^{-8}\\text{ C}$. Đáp án chuẩn SBT: **B**.',
-  },
-  {
-    id: 'sbt-ch6-47',
-    sbtKey: 'ch6-47',
-    chapter: 6,
-    number: 47,
-    topic: 'electrostatics',
-    text: 'Dạng vi phân của định lý Gauss đối với điện trường:',
-    options: [
-      '$\\text{div}\\vec{D} = \\rho$',
-      '$\\text{rot}\\vec{D} = \\rho$',
-      '$\\text{rot}\\vec{E} = -\\dfrac{\\partial\\vec{B}}{\\partial t}$',
-      '$\\vec{j}_D = \\dfrac{d\\vec{D}}{dt}$',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Dạng vi phân của định lý Ostrogradski–Gauss cho điện trường là $\\text{div}\\vec{D} = \\rho$ (với $\\rho$ là mật độ điện tích khối). Đáp án chuẩn SBT: **A**.',
   },
   {
     id: 'sbt-ch6-48',
@@ -807,39 +669,5 @@ export const SBT_CH6A_QUESTIONS: SbtQuestion[] = [
     correctIndex: 0,
     explanation:
       'Mặt phẳng nằm theo phương $yz$ có vectơ pháp tuyến theo phương $x$: $\\vec{S} = (2{,}0\\text{ m}^2)\\vec{i}$. Do đó $\\Phi_E = \\vec{E} \\cdot \\vec{S} = 14 \\times 2{,}0 = 28\\text{ N}\\cdot\\text{m}^2/\\text{C}$. Đáp án chuẩn SBT: **A**.',
-  },
-  {
-    id: 'sbt-ch6-68',
-    sbtKey: 'ch6-68',
-    chapter: 6,
-    number: 68,
-    topic: 'electrostatics',
-    text: 'Mặt ngoài của lõi các tông của một cuộn giấy vệ sinh:',
-    options: [
-      'Có thể là một mặt Gauss vì nó không dẫn điện.',
-      'Không thể là một mặt Gauss do nó không chứa điện tích bên trong.',
-      'Có thể là một mặt Gauss do nó có tính đối xứng.',
-      'Không thể là một mặt Gauss do nó không phải là một mặt kín.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Mặt Gauss áp dụng trong định luật Gauss bắt buộc phải là một mặt kín. Lõi các tông hình trụ hở hai đầu không phải mặt kín nên không thể là mặt Gauss. Đáp án chuẩn SBT: **D**.',
-  },
-  {
-    id: 'sbt-ch6-69',
-    sbtKey: 'ch6-69',
-    chapter: 6,
-    number: 69,
-    topic: 'electrostatics',
-    text: 'Một điện tích điểm $q$ được đặt bên trong khối lập phương cạnh $a$, nhưng không phải ở tâm. Điện thông xuyên qua một mặt bất kỳ của khối lập phương sẽ là:',
-    options: [
-      '$0$',
-      '$\\dfrac{q}{6\\varepsilon_0}$',
-      '$\\dfrac{6q}{\\varepsilon_0}\\theta$',
-      'Không thể tính toán bằng Định luật Gauss.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Do điện tích $q$ không nằm ở tâm khối lập phương nên mất tính đối xứng giữa $6$ mặt; điện thông qua từng mặt không bằng nhau và không thể tính trực tiếp cho một mặt bất kỳ bằng định luật Gauss (chỉ tính được tổng điện thông qua cả $6$ mặt là $q/\\varepsilon_0$). Đáp án chuẩn SBT: **D**.',
   },
 ];
