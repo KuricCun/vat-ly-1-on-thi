@@ -20,10 +20,12 @@ import { ALL_QUESTIONS } from '../data/exams';
 import { FLASHCARDS } from '../data/flashcards';
 import { TOTAL_ROADMAP_TASKS } from '../data/roadmap';
 import { TOTAL_SBT_PROBLEMS } from '../data/sbtChecklist';
+import { SBT_EXAM_STATS, SBT_EXAM_TESTED_KEYS } from '../data/sbtExamMatches';
 
 interface Props {
   progress: UserProgress;
   onNavigate: (tab: NavTab) => void;
+  onOpenSbtExamTested: () => void;
   onStartWrongReview: () => void;
   onUpdateExamDate: (iso: string) => void;
   onResetProgress: () => void;
@@ -32,6 +34,7 @@ interface Props {
 export const DashboardView: React.FC<Props> = ({
   progress,
   onNavigate,
+  onOpenSbtExamTested,
   onStartWrongReview,
   onUpdateExamDate,
   onResetProgress,
@@ -70,6 +73,13 @@ export const DashboardView: React.FC<Props> = ({
     TOTAL_SBT_PROBLEMS > 0
       ? Math.min(100, Math.round((progress.completedSbtIds.length / TOTAL_SBT_PROBLEMS) * 100))
       : 0;
+  const examTestedDone = progress.completedSbtIds.filter((k) =>
+    SBT_EXAM_TESTED_KEYS.has(k)
+  ).length;
+  const examTestedPct =
+    SBT_EXAM_STATS.totalKept > 0
+      ? Math.min(100, Math.round((examTestedDone / SBT_EXAM_STATS.totalKept) * 100))
+      : 0;
 
   return (
     <div className="space-y-6">
@@ -104,6 +114,13 @@ export const DashboardView: React.FC<Props> = ({
               >
                 <BookOpen className="h-4 w-4" />
                 Sổ Tay Công Thức
+              </button>
+              <button
+                onClick={onOpenSbtExamTested}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-300/60 bg-amber-500/20 px-4 py-2.5 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/30"
+              >
+                <Flame className="h-4 w-4 text-amber-300" />
+                SBT Đã Ra Thi ({SBT_EXAM_STATS.totalKept})
               </button>
               <button
                 onClick={() => onNavigate('roadmap')}
@@ -216,7 +233,38 @@ export const DashboardView: React.FC<Props> = ({
       </section>
 
       {/* Roadmap & SBT Progress Strip */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <button
+          type="button"
+          onClick={onOpenSbtExamTested}
+          className="group rounded-xl border border-amber-300/80 bg-amber-50/40 p-4 text-left transition hover:border-amber-500 hover:shadow-xs dark:border-amber-800/70 dark:bg-amber-950/20 dark:hover:border-amber-600"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="flex items-center gap-1.5 font-semibold text-amber-900 dark:text-amber-300">
+              <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              SBT Đã Từng Ra Thi (Ch. 4–8)
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-amber-800 transition group-hover:translate-x-0.5 dark:text-amber-400">
+              Ôn ngay
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline justify-between">
+            <span className="font-mono text-2xl font-bold text-stone-900 dark:text-stone-100">
+              {examTestedDone}/{SBT_EXAM_STATS.totalKept} bài
+            </span>
+            <span className="font-mono text-xs font-bold text-amber-800 dark:text-amber-400">
+              {examTestedPct}%
+            </span>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+            <div
+              className="h-full rounded-full bg-amber-600 transition-all dark:bg-amber-500"
+              style={{ width: `${examTestedPct}%` }}
+            />
+          </div>
+        </button>
+
         <button
           type="button"
           onClick={() => onNavigate('roadmap')}
@@ -364,6 +412,16 @@ export const DashboardView: React.FC<Props> = ({
           </div>
 
           <div className="mt-5 space-y-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+            <button
+              onClick={onOpenSbtExamTested}
+              className="flex w-full items-center justify-between rounded-lg border border-amber-300/80 bg-amber-50/70 px-3.5 py-2.5 text-sm font-semibold text-amber-950 transition hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-950/50"
+            >
+              <span className="flex items-center gap-2">
+                <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                Ôn SBT Đã Từng Ra Thi ({SBT_EXAM_STATS.totalKept} câu)
+              </span>
+              <ArrowRight className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+            </button>
             <button
               onClick={() => onNavigate('roadmap')}
               className="flex w-full items-center justify-between rounded-lg border border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"

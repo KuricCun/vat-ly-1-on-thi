@@ -16,8 +16,12 @@ import {
   ListChecks,
   RotateCcw,
   Play,
+  Flame,
+  Target,
+  Filter,
+  Star,
 } from 'lucide-react';
-import { ExamAttempt, ExamSet, NavTab, RoadmapTier, SbtSection } from '../types';
+import { ExamAttempt, ExamMatchLevel, ExamSet, NavTab, RoadmapTier, SbtSection } from '../types';
 import { ROADMAP_DAYS, ROADMAP_TIER_META, TOTAL_ROADMAP_TASKS } from '../data/roadmap';
 import {
   DRIVE_RESOURCES,
@@ -31,6 +35,12 @@ import {
   SBT_QUESTIONS_BY_KEY,
   getSbtQuestionsForSection,
 } from '../data/sbt';
+import {
+  SBT_EXAM_MATCHES,
+  SBT_EXAM_TESTED_KEYS,
+  SBT_EXAM_TESTED_CHAPTER_EXAMS,
+  SBT_EXAM_STATS,
+} from '../data/sbtExamMatches';
 import { TOPIC_META } from '../data/constants';
 import { MathText } from './MathText';
 import { ExamSession } from './ExamSession';
@@ -40,6 +50,7 @@ interface Props {
   completedRoadmapIds: string[];
   completedSbtIds: string[];
   bookmarkedIds: string[];
+  initialSubTab?: 'roadmap' | 'sbt' | 'exam-tested';
   onToggleBookmark: (id: string) => void;
   onRecordAttempt: (attempt: ExamAttempt, wrongIds: string[], correctIds: string[]) => void;
   onToggleRoadmapTask: (id: string) => void;
@@ -69,20 +80,38 @@ export const RoadmapView: React.FC<Props> = ({
   completedRoadmapIds,
   completedSbtIds,
   bookmarkedIds,
+  initialSubTab,
   onToggleBookmark,
   onRecordAttempt,
   onToggleRoadmapTask,
   onSetSbtBulk,
   onNavigate,
 }) => {
-  const [subTab, setSubTab] = useState<'roadmap' | 'sbt'>('roadmap');
+  const [subTab, setSubTab] = useState<'roadmap' | 'sbt' | 'exam-tested'>(
+    initialSubTab ?? 'roadmap'
+  );
   const [tierFilter, setTierFilter] = useState<'all' | RoadmapTier>('all');
   const [audienceFilter, setAudienceFilter] = useState<'all' | 'vi' | 'oisp'>('all');
   const [chapterFilter, setChapterFilter] = useState<'all' | 4 | 5 | 6 | 7 | 8>('all');
+  const [examTestedChapter, setExamTestedChapter] = useState<'all' | 4 | 5 | 6 | 7 | 8>('all');
+  const [examTestedLevel, setExamTestedLevel] = useState<'all' | ExamMatchLevel>('all');
+  const [examTestedPattern, setExamTestedPattern] = useState<string>('all');
+  const [examTestedUnfinishedOnly, setExamTestedUnfinishedOnly] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [highlightedSectionId, setHighlightedSectionId] = useState<string | null>(null);
-  const [modalTarget, setModalTarget] = useState<{ section: SbtSection; key: string } | null>(null);
+  const [modalTarget, setModalTarget] = useState<{
+    section?: SbtSection;
+    customKeys?: string[];
+    customTitle?: string;
+    key: string;
+  } | null>(null);
   const [activeSbtSession, setActiveSbtSession] = useState<ExamSet | null>(null);
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setSubTab(initialSubTab);
+    }
+  }, [initialSubTab]);
 
   const completedRoadmapSet = useMemo(() => new Set(completedRoadmapIds), [completedRoadmapIds]);
   const completedSbtSet = useMemo(() => new Set(completedSbtIds), [completedSbtIds]);
@@ -198,6 +227,96 @@ export const RoadmapView: React.FC<Props> = ({
     if (exam) setActiveSbtSession(exam);
   };
 
+  const examTestedDoneCount = useMemo(() => {
+    let count = 0;
+    for (const k of SBT_EXAM_TESTED_KEYS) {
+      if (completedSbtSet.has(k)) count += 1;
+    }
+    return count;
+  }, [completedSbtSet]);
+
+  const examTestedPct =
+    SBT_EXAM_STATS.totalKept > 0
+      ? Math.round((examTestedDoneCount / SBT_EXAM_STATS.totalKept) * 100)
+      : 0;
+
+  const examTestedChapterStats = useMemo(
+    () =>
+      SBT_EXAM_STATS.byChapter.map((st) => {
+        const done = SBT_EXAM_MATCHES.filter(
+          (m) =>
+            SBT_QUESTIONS_BY_KEY[m.sbtKey]?.chapter === st.chapter &&
+            completedSbtSet.has(m.sbtKey)
+        ).length;
+        return {
+          ...st,
+          done,
+          pct: st.kept > 0 ? Math.round((done / st.kept) * 100) : 0,
+        };
+      }),
+    [completedSbtSet]
+  );
+
+  const availablePatterns = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const m of SBT_EXAM_MATCHES) {
+      const q = SBT_QUESTIONS_BY_KEY[m.sbtKey];
+      if (!q) continue;
+      if (examTestedChapter !== 'all' && q.chapter !== examTestedChapter) continue;
+      counts[m.patternTag] = (counts[m.patternTag] ?? 0) + 1;
+    }
+    return Object.entries(counts).map(([tag, count]) => ({ tag, count }));
+  }, [examTestedChapter]);
+
+  const filteredExamMatches = useMemo(
+    () =>
+      SBT_EXAM_MATCHES.filter((m) => {
+        const q = SBT_QUESTIONS_BY_KEY[m.sbtKey];
+        if (!q) return false;
+        if (examTestedChapter !== 'all' && q.chapter !== examTestedChapter) return false;
+        if (examTestedLevel !== 'all' && m.level !== examTestedLevel) return false;
+        if (examTestedPattern !== 'all' && m.patternTag !== examTestedPattern) return false;
+        if (examTestedUnfinishedOnly && completedSbtSet.has(m.sbtKey)) return false;
+        return true;
+      }),
+    [
+      examTestedChapter,
+      examTestedLevel,
+      examTestedPattern,
+      examTestedUnfinishedOnly,
+      completedSbtSet,
+    ]
+  );
+
+  const handleSelectExamTestedChapter = (ch: 'all' | 4 | 5 | 6 | 7 | 8) => {
+    setExamTestedChapter(ch);
+    setExamTestedPattern('all');
+  };
+
+  const handleStartExamTestedChapter = (ch: 4 | 5 | 6 | 7 | 8) => {
+    const exam = SBT_EXAM_TESTED_CHAPTER_EXAMS.find((e) => e.id === `sbt-exam-ch${ch}`);
+    if (exam) setActiveSbtSession(exam);
+  };
+
+  const handleStartFilteredExamTested = () => {
+    const qs = filteredExamMatches
+      .map((m) => SBT_QUESTIONS_BY_KEY[m.sbtKey])
+      .filter((q): q is NonNullable<typeof q> => Boolean(q));
+    if (qs.length === 0) return;
+    const chLabel =
+      examTestedChapter === 'all' ? 'Chương 4–8' : `Chương ${examTestedChapter}`;
+    setActiveSbtSession({
+      id: `sbt-exam-filtered-${examTestedChapter}-${Date.now()}`,
+      code: 'RA THI LỌC',
+      title: `SBT Đã Ra Thi (${chLabel})`,
+      subtitle: `${qs.length} bài lọc sát đề thi chính thức HCMUT`,
+      durationMinutes: Math.max(20, Math.ceil(qs.length * 1.5)),
+      language: 'vi',
+      sourceNote: 'Đối chiếu từ Tuyển tập 23 Đề Thi Cuối Kỳ HCMUT (789 câu)',
+      questions: qs,
+    });
+  };
+
   if (activeSbtSession) {
     return (
       <ExamSession
@@ -237,7 +356,7 @@ export const RoadmapView: React.FC<Props> = ({
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800">
+        <div className="inline-flex flex-wrap rounded-lg border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800">
           <button
             type="button"
             onClick={() => setSubTab('roadmap')}
@@ -252,6 +371,18 @@ export const RoadmapView: React.FC<Props> = ({
           </button>
           <button
             type="button"
+            onClick={() => setSubTab('exam-tested')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+              subTab === 'exam-tested'
+                ? 'bg-white text-amber-900 shadow-xs dark:bg-stone-900 dark:text-amber-400'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+            }`}
+          >
+            <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+            SBT Đã Ra Thi ({SBT_EXAM_STATS.totalKept})
+          </button>
+          <button
+            type="button"
             onClick={() => setSubTab('sbt')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               subTab === 'sbt'
@@ -260,7 +391,7 @@ export const RoadmapView: React.FC<Props> = ({
             }`}
           >
             <ListChecks className="h-3.5 w-3.5" />
-            Checklist SBT A1 (Ch. 4–8)
+            Checklist SBT A1 ({TOTAL_SBT_PROBLEMS})
           </button>
         </div>
       </div>
@@ -773,20 +904,29 @@ export const RoadmapView: React.FC<Props> = ({
                       {sec.problems.map((num) => {
                         const key = SBT_PROBLEM_KEY(sec.chapter, num);
                         const checked = completedSbtSet.has(key);
+                        const isExamTested = SBT_EXAM_TESTED_KEYS.has(key);
                         return (
-                            <button
+                          <button
                             key={key}
                             type="button"
                             onClick={() => setModalTarget({ section: sec, key })}
                             aria-pressed={checked}
-                            title={`Mở Chương ${sec.chapter} - Bài ${num}`}
+                            title={`Mở Chương ${sec.chapter} - Bài ${num}${isExamTested ? ' (Đã từng ra thi chính thức)' : ''}`}
                             className={`inline-flex min-w-[3.1rem] items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold transition ${
                               checked
                                 ? 'border-emerald-500 bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 dark:border-emerald-600 dark:bg-emerald-600'
-                                : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 dark:border-stone-700 dark:bg-stone-800/70 dark:text-stone-200 dark:hover:border-amber-600 dark:hover:bg-amber-950/40'
+                                : isExamTested
+                                  ? 'border-amber-300 bg-amber-50/70 text-amber-950 hover:border-amber-500 hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:border-amber-500'
+                                  : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 dark:border-stone-700 dark:bg-stone-800/70 dark:text-stone-200 dark:hover:border-amber-600 dark:hover:bg-amber-950/40'
                             }`}
                           >
-                            {checked && <CheckCircle2 className="h-3 w-3 shrink-0" />}
+                            {checked ? (
+                              <CheckCircle2 className="h-3 w-3 shrink-0" />
+                            ) : (
+                              isExamTested && (
+                                <Star className="h-2.5 w-2.5 shrink-0 fill-amber-500 text-amber-500" />
+                              )
+                            )}
                             <span>{num}</span>
                           </button>
                         );
@@ -800,9 +940,346 @@ export const RoadmapView: React.FC<Props> = ({
         </div>
       )}
 
+      {/* ================= SUB-TAB 3: EXAM-TESTED SBT PROBLEMS ================= */}
+      {subTab === 'exam-tested' && (
+        <div className="space-y-5">
+          {/* Overview Banner & Progress */}
+          <div className="rounded-xl border border-amber-200/90 bg-gradient-to-br from-amber-50/90 via-white to-stone-50 p-5 dark:border-amber-900/60 dark:from-amber-950/30 dark:via-stone-900 dark:to-stone-900">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300">
+                  <Flame className="h-3 w-3" />
+                  Chắt lọc từ 23 Đề Thi Cuối Kỳ HCMUT (789 câu chính thức)
+                </div>
+                <h2 className="text-base font-extrabold text-stone-900 dark:text-stone-100">
+                  Ôn Bài Tập SBT Đã Từng Ra Thi Theo Từng Chương
+                </h2>
+                <p className="text-xs text-stone-600 dark:text-stone-400">
+                  Giữ lại <strong className="text-amber-900 dark:text-amber-300">{SBT_EXAM_STATS.totalKept}/{SBT_EXAM_STATS.totalSbt} bài</strong> từng xuất hiện trong đề thi thật ({SBT_EXAM_STATS.totalExact} bài trùng sát đề + {SBT_EXAM_STATS.totalPattern} bài cùng dạng cốt lõi), bỏ {SBT_EXAM_STATS.totalSbt - SBT_EXAM_STATS.totalKept} câu lệch trọng tâm.
+                </p>
+              </div>
+              <div className="shrink-0 text-left sm:text-right">
+                <div className="text-2xl font-extrabold text-amber-800 dark:text-amber-400">
+                  {examTestedDoneCount}/{SBT_EXAM_STATS.totalKept}
+                </div>
+                <div className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                  Đã hoàn thành ({examTestedPct}%)
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+              <div
+                className="h-full rounded-full bg-amber-600 transition-all duration-300 dark:bg-amber-500"
+                style={{ width: `${examTestedPct}%` }}
+              />
+            </div>
+
+            {/* 5 Per-chapter Breakdown Cards */}
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {examTestedChapterStats.map((st) => {
+                const isSelected = examTestedChapter === st.chapter;
+                return (
+                  <div
+                    key={st.chapter}
+                    className={`flex flex-col justify-between rounded-xl border p-3.5 transition ${
+                      isSelected
+                        ? 'border-amber-600 bg-amber-50/90 ring-1 ring-amber-500/40 dark:border-amber-500 dark:bg-amber-950/35'
+                        : 'border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900/90'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-extrabold text-stone-900 dark:text-stone-100">
+                          {CHAPTER_LABELS[st.chapter]}
+                        </span>
+                        <span className="font-mono text-[11px] font-bold text-amber-800 dark:text-amber-400">
+                          {st.pct}%
+                        </span>
+                      </div>
+                      <div className="mt-1 text-xs font-bold text-stone-800 dark:text-stone-200">
+                        {st.kept}/{st.total} bài ra thi
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">
+                        {st.exact} trùng sát • {st.pattern} cùng dạng
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
+                        <div
+                          className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500"
+                          style={{ width: `${st.pct}%` }}
+                        />
+                      </div>
+                      <div className="mt-1 text-[10px] font-medium text-stone-500 dark:text-stone-400">
+                        Đã làm: {st.done}/{st.kept} bài
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleStartExamTestedChapter(st.chapter)}
+                        className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-amber-800 px-2 py-1.5 text-[11px] font-bold text-white transition hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500"
+                      >
+                        <Play className="h-3 w-3" />
+                        Luyện ngay
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSelectExamTestedChapter(isSelected ? 'all' : st.chapter)
+                        }
+                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                          isSelected
+                            ? 'border-amber-700 bg-amber-100 text-amber-900 dark:border-amber-500 dark:bg-amber-900/50 dark:text-amber-200'
+                            : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                        }`}
+                      >
+                        {isSelected ? 'Đang lọc' : 'Lọc xem'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Filters & Start Filtered Session */}
+          <div className="space-y-3 rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-700 dark:text-stone-300">
+                  <Filter className="h-3.5 w-3.5" />
+                  Chương:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleSelectExamTestedChapter('all')}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                    examTestedChapter === 'all'
+                      ? 'border-amber-800 bg-amber-800 text-white dark:border-amber-500 dark:bg-amber-600'
+                      : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                  }`}
+                >
+                  Tất cả ({SBT_EXAM_STATS.totalKept})
+                </button>
+                {([4, 5, 6, 7, 8] as const).map((ch) => (
+                  <button
+                    key={ch}
+                    type="button"
+                    onClick={() => handleSelectExamTestedChapter(ch)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      examTestedChapter === ch
+                        ? 'border-amber-800 bg-amber-800 text-white dark:border-amber-500 dark:bg-amber-600'
+                        : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                    }`}
+                  >
+                    Ch. {ch}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                disabled={filteredExamMatches.length === 0}
+                onClick={handleStartFilteredExamTested}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-800 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-45 dark:bg-amber-600 dark:hover:bg-amber-500"
+              >
+                <Play className="h-3.5 w-3.5" />
+                Luyện bộ đang lọc ({filteredExamMatches.length} câu)
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3 dark:border-stone-800">
+              <button
+                type="button"
+                onClick={() => setExamTestedLevel('all')}
+                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                  examTestedLevel === 'all'
+                    ? 'border-stone-800 bg-stone-800 text-white dark:border-stone-200 dark:bg-stone-200 dark:text-stone-900'
+                    : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                }`}
+              >
+                Tất cả mức độ
+              </button>
+              <button
+                type="button"
+                onClick={() => setExamTestedLevel('exact')}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                  examTestedLevel === 'exact'
+                    ? 'border-amber-600 bg-amber-100 text-amber-950 dark:border-amber-500 dark:bg-amber-950/70 dark:text-amber-200'
+                    : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                }`}
+              >
+                <Flame className="h-3 w-3 text-amber-600" />
+                Trùng sát đề thật
+              </button>
+              <button
+                type="button"
+                onClick={() => setExamTestedLevel('pattern')}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                  examTestedLevel === 'pattern'
+                    ? 'border-sky-600 bg-sky-100 text-sky-950 dark:border-sky-500 dark:bg-sky-950/70 dark:text-sky-200'
+                    : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                }`}
+              >
+                <Target className="h-3 w-3 text-sky-600" />
+                Dạng từng ra thi
+              </button>
+
+              <select
+                value={examTestedPattern}
+                onChange={(e) => setExamTestedPattern(e.target.value)}
+                aria-label="Lọc theo dạng bài ra thi"
+                className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+              >
+                <option value="all">Tất cả dạng bài ({availablePatterns.length} dạng)</option>
+                {availablePatterns.map((p) => (
+                  <option key={p.tag} value={p.tag}>
+                    {p.tag} ({p.count})
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setExamTestedUnfinishedOnly((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                  examTestedUnfinishedOnly
+                    ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-200'
+                    : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                }`}
+              >
+                {examTestedUnfinishedOnly ? (
+                  <CheckSquare className="h-3.5 w-3.5" />
+                ) : (
+                  <Square className="h-3.5 w-3.5" />
+                )}
+                Chỉ câu chưa làm
+              </button>
+            </div>
+          </div>
+
+          {/* Filtered Problems List */}
+          {filteredExamMatches.length === 0 ? (
+            <div className="rounded-xl border border-stone-200 bg-white p-8 text-center text-sm text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
+              Không có bài tập nào khớp bộ lọc hiện tại. Hãy nới lỏng điều kiện lọc ở trên.
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {filteredExamMatches.map((m) => {
+                const q = SBT_QUESTIONS_BY_KEY[m.sbtKey];
+                if (!q) return null;
+                const isDone = completedSbtSet.has(m.sbtKey);
+                const topicMeta = TOPIC_META[q.topic];
+                const modalKeys = filteredExamMatches.map((item) => item.sbtKey);
+                const modalTitle =
+                  examTestedChapter === 'all'
+                    ? 'SBT Đã Ra Thi (Ch. 4–8)'
+                    : `${CHAPTER_LABELS[examTestedChapter]} — Đã Ra Thi`;
+
+                return (
+                  <div
+                    key={m.sbtKey}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() =>
+                      setModalTarget({
+                        customKeys: modalKeys,
+                        customTitle: modalTitle,
+                        key: m.sbtKey,
+                      })
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setModalTarget({
+                          customKeys: modalKeys,
+                          customTitle: modalTitle,
+                          key: m.sbtKey,
+                        });
+                      }
+                    }}
+                    className={`group flex cursor-pointer flex-col justify-between rounded-xl border p-4 text-left transition hover:border-amber-500 hover:shadow-xs dark:hover:border-amber-600 ${
+                      isDone
+                        ? 'border-emerald-300/90 bg-emerald-50/30 dark:border-emerald-800/70 dark:bg-emerald-950/15'
+                        : 'border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold ${topicMeta.badgeClass}`}
+                          >
+                            Ch.{q.chapter} • Bài {q.number}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                              m.level === 'exact'
+                                ? 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300'
+                                : 'border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-700/60 dark:bg-sky-950/60 dark:text-sky-300'
+                            }`}
+                          >
+                            {m.level === 'exact' ? (
+                              <>
+                                <Flame className="h-2.5 w-2.5" />
+                                Trùng sát đề
+                              </>
+                            ) : (
+                              <>
+                                <Target className="h-2.5 w-2.5" />
+                                Cùng dạng thi
+                              </>
+                            )}
+                          </span>
+                        </div>
+
+                        {isDone && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Đã làm
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-2 text-xs font-bold text-amber-900 dark:text-amber-300">
+                        Dạng: {m.patternTag}
+                      </div>
+
+                      <div className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-700 dark:text-stone-300">
+                        <MathText text={q.text} />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-2.5 dark:border-stone-800">
+                      <div className="flex flex-wrap items-center gap-1">
+                        {m.examRefs.map((ref) => (
+                          <span
+                            key={ref}
+                            className="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300"
+                          >
+                            Đề {ref}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 group-hover:underline dark:text-amber-400">
+                        Làm bài
+                        <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {modalTarget && (
         <SbtQuestionModal
           section={modalTarget.section}
+          customKeys={modalTarget.customKeys}
+          customTitle={modalTarget.customTitle}
           initialKey={modalTarget.key}
           questionsByKey={SBT_QUESTIONS_BY_KEY}
           completedSbtSet={completedSbtSet}

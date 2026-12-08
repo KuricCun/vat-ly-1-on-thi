@@ -39,6 +39,9 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ classN
 
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [roadmapInitialSubTab, setRoadmapInitialSubTab] = useState<
+    'roadmap' | 'sbt' | 'exam-tested'
+  >('roadmap');
   const [constantsOpen, setConstantsOpen] = useState(false);
   const [autoStartWrong, setAutoStartWrong] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
@@ -167,7 +170,14 @@ export function App() {
         {activeTab === 'dashboard' && (
           <DashboardView
             progress={progress}
-            onNavigate={setActiveTab}
+            onNavigate={(tab) => {
+              if (tab === 'roadmap') setRoadmapInitialSubTab('roadmap');
+              setActiveTab(tab);
+            }}
+            onOpenSbtExamTested={() => {
+              setRoadmapInitialSubTab('exam-tested');
+              setActiveTab('roadmap');
+            }}
             onStartWrongReview={() => {
               setAutoStartWrong(true);
               setActiveTab('exams');
@@ -181,6 +191,7 @@ export function App() {
             completedRoadmapIds={progress.completedRoadmapIds}
             completedSbtIds={progress.completedSbtIds}
             bookmarkedIds={progress.bookmarkedQuestionIds}
+            initialSubTab={roadmapInitialSubTab}
             onToggleBookmark={toggleBookmark}
             onRecordAttempt={recordExamAttempt}
             onToggleRoadmapTask={toggleRoadmapTask}

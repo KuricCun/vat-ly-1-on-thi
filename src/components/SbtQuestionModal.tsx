@@ -9,14 +9,19 @@ import {
   Maximize2,
   Minimize2,
   Sparkles,
+  Flame,
+  Target,
 } from 'lucide-react';
 import { SbtQuestion, SbtSection } from '../types';
 import { SBT_PROBLEM_KEY } from '../data/sbtChecklist';
+import { SBT_EXAM_MATCH_BY_KEY } from '../data/sbtExamMatches';
 import { TOPIC_META } from '../data/constants';
 import { MathText } from './MathText';
 
 interface Props {
-  section: SbtSection;
+  section?: SbtSection;
+  customKeys?: string[];
+  customTitle?: string;
   initialKey: string;
   questionsByKey: Record<string, SbtQuestion>;
   completedSbtSet: Set<string>;
@@ -30,6 +35,8 @@ const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
 export const SbtQuestionModal: React.FC<Props> = ({
   section,
+  customKeys,
+  customTitle,
   initialKey,
   questionsByKey,
   completedSbtSet,
@@ -38,10 +45,13 @@ export const SbtQuestionModal: React.FC<Props> = ({
   onMarkSbtDone,
   onClose,
 }) => {
-  const sectionKeys = useMemo(
-    () => section.problems.map((num) => SBT_PROBLEM_KEY(section.chapter, num)),
-    [section]
-  );
+  const sectionKeys = useMemo(() => {
+    if (customKeys && customKeys.length > 0) return customKeys;
+    if (section) {
+      return section.problems.map((num) => SBT_PROBLEM_KEY(section.chapter, num));
+    }
+    return [initialKey];
+  }, [customKeys, section, initialKey]);
 
   const [currentIdx, setCurrentIdx] = useState(() => {
     const idx = sectionKeys.indexOf(initialKey);
@@ -51,11 +61,17 @@ export const SbtQuestionModal: React.FC<Props> = ({
   const [zoomImg, setZoomImg] = useState(false);
 
   const currentKey = sectionKeys[currentIdx] ?? initialKey;
-  const currentNum = section.problems[currentIdx];
   const question = questionsByKey[currentKey];
+  const currentNum = question?.number ?? (section?.problems[currentIdx] ?? currentKey);
+  const currentChapter = question?.chapter ?? section?.chapter ?? '';
   const chosen = selectedByKey[currentKey];
   const isDone = completedSbtSet.has(currentKey);
-  const topicMeta = TOPIC_META[section.topic];
+  const examMatch = SBT_EXAM_MATCH_BY_KEY[currentKey];
+  const topicMeta = question
+    ? TOPIC_META[question.topic]
+    : section
+      ? TOPIC_META[section.topic]
+      : TOPIC_META['thermo'];
 
   useEffect(() => {
     setZoomImg(false);
@@ -87,7 +103,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`SBT Chương ${section.chapter} Bài ${currentNum}`}
+      aria-label={`SBT Chương ${currentChapter} Bài ${currentNum}`}
       className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/65 p-3 backdrop-blur-xs sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -98,11 +114,32 @@ export const SbtQuestionModal: React.FC<Props> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-stone-50/80 px-5 py-3.5 dark:border-stone-800 dark:bg-stone-950/60">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${topicMeta.badgeClass}`}>
-              Chương {section.chapter} • Bài {currentNum}
+              Chương {currentChapter} • Bài {currentNum}
             </span>
             <span className="text-xs font-semibold text-stone-600 dark:text-stone-400">
-              {section.subtopic} ({currentIdx + 1}/{sectionKeys.length})
+              {customTitle ?? section?.subtopic ?? 'SBT Đã Ra Thi'} ({currentIdx + 1}/{sectionKeys.length})
             </span>
+            {examMatch && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                  examMatch.level === 'exact'
+                    ? 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300'
+                    : 'border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-700/60 dark:bg-sky-950/60 dark:text-sky-300'
+                }`}
+              >
+                {examMatch.level === 'exact' ? (
+                  <>
+                    <Flame className="h-3 w-3" />
+                    Trùng sát đề thật
+                  </>
+                ) : (
+                  <>
+                    <Target className="h-3 w-3" />
+                    Dạng từng ra thi
+                  </>
+                )}
+              </span>
+            )}
             {isDone && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
                 <CheckCircle2 className="h-3 w-3" />
@@ -142,10 +179,34 @@ export const SbtQuestionModal: React.FC<Props> = ({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {!question ? (
             <div className="rounded-xl border border-stone-200 bg-stone-50 p-6 text-center text-sm text-stone-600 dark:border-stone-800 dark:bg-stone-800/40 dark:text-stone-400">
-              Không tìm thấy dữ liệu cho bài {section.chapter}.{currentNum}.
+              Không tìm thấy dữ liệu cho bài {currentKey}.
             </div>
           ) : (
             <div className="space-y-4">
+              {examMatch && (
+                <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-xs dark:border-amber-800/50 dark:bg-amber-950/25">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-amber-900 dark:text-amber-300">
+                      Bằng chứng ra thi chính thức — Dạng: {examMatch.patternTag}
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      {examMatch.examRefs.map((ref) => (
+                        <span
+                          key={ref}
+                          className="rounded border border-amber-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-900 dark:border-amber-700/60 dark:bg-stone-900 dark:text-amber-300"
+                        >
+                          {ref}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  {examMatch.officialSnippet && (
+                    <p className="mt-1.5 border-l-2 border-amber-400 pl-2.5 italic text-stone-700 dark:border-amber-700 dark:text-stone-300">
+                      &ldquo;{examMatch.officialSnippet}&rdquo;
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="text-base leading-relaxed text-stone-900 dark:text-stone-100">
                 <MathText text={question.text} />
               </div>

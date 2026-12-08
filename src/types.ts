@@ -136,6 +136,18 @@ export interface SbtQuestion extends Question {
   sourcePdfPage?: number;
 }
 
+export type ExamMatchLevel = 'exact' | 'pattern';
+export type ExamFrequency = 'very-high' | 'high' | 'medium';
+
+export interface SbtExamMatch {
+  sbtKey: string;
+  level: ExamMatchLevel;
+  patternTag: string;
+  examRefs: string[];
+  officialSnippet?: string;
+  frequency: ExamFrequency;
+}
+
 export interface ExamSet {
   id: string;
   code: string;
