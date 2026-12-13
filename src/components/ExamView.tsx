@@ -15,6 +15,7 @@ import {
 import { ExamAttempt, ExamSet, Question, TopicId, UserProgress } from '../types';
 import { ALL_EXAMS, ALL_QUESTIONS } from '../data/exams';
 import { SBT_ALL_QUESTIONS, SBT_CHAPTER_EXAMS } from '../data/sbt';
+import { THEORY_QUESTIONS } from '../data/theoryBank';
 import { SBT_EXAM_TESTED_KEYS } from '../data/sbtExamMatches';
 import {
   CHAPTER_BANK_EXAMS,
@@ -90,7 +91,7 @@ export const ExamView: React.FC<Props> = ({
   const allReviewableQuestions = useMemo(() => {
     const seen = new Set<string>();
     const combined: Question[] = [];
-    for (const q of [...ALL_QUESTIONS, ...SBT_ALL_QUESTIONS]) {
+    for (const q of [...ALL_QUESTIONS, ...SBT_ALL_QUESTIONS, ...THEORY_QUESTIONS]) {
       if (!seen.has(q.id)) {
         seen.add(q.id);
         combined.push(q);

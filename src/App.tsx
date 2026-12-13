@@ -4,6 +4,7 @@ import {
   Map,
   Languages,
   BookOpen,
+  BookCheck,
   ClipboardCheck,
   Layers,
   Calculator,
@@ -18,6 +19,7 @@ import { DashboardView } from './components/DashboardView';
 import { RoadmapView } from './components/RoadmapView';
 import { OispView } from './components/OispView';
 import { FormulasView } from './components/FormulasView';
+import { TheoryView } from './components/TheoryView';
 import { ExamView } from './components/ExamView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { CalculatorView } from './components/CalculatorView';
@@ -31,6 +33,7 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ classN
     { id: 'roadmap', label: 'Lộ trình & SBT', icon: Map },
     { id: 'oisp', label: 'Dịch đề OISP', icon: Languages },
     { id: 'formulas', label: 'Công thức', icon: BookOpen },
+    { id: 'theory', label: 'Ôn lý thuyết', icon: BookCheck },
     { id: 'exams', label: 'Luyện đề', icon: ClipboardCheck },
     { id: 'studyhub', label: 'Tài liệu & Video', icon: Youtube },
     { id: 'flashcards', label: 'Flashcards', icon: Layers },
@@ -206,7 +209,17 @@ export function App() {
             onRecordQuizScore={recordOispQuizScore}
           />
         )}
-        {activeTab === 'formulas' && <FormulasView />}
+        {activeTab === 'formulas' && (
+          <FormulasView onOpenTheory={() => setActiveTab('theory')} />
+        )}
+        {activeTab === 'theory' && (
+          <TheoryView
+            bookmarkedIds={progress.bookmarkedQuestionIds}
+            wrongQuestionIds={progress.wrongQuestionIds}
+            onToggleBookmark={toggleBookmark}
+            onRecordAttempt={recordExamAttempt}
+          />
+        )}
         {activeTab === 'exams' && (
           <ExamView
             progress={progress}

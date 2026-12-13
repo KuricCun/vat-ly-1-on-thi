@@ -3,6 +3,7 @@ export type TopicId = 'thermo' | 'electrostatics' | 'magnetism';
 export type NavTab =
   | 'dashboard'
   | 'roadmap'
+  | 'theory'
   | 'oisp'
   | 'formulas'
   | 'exams'
@@ -114,6 +115,19 @@ export interface TheoryTrap {
   statement: string;
   truth: string;
   examRef: string;
+}
+
+export type TheoryRepeatTier = 'very-high' | 'high' | 'tested';
+
+export interface TheoryQuestionItem {
+  id: string;
+  chapter: 4 | 5 | 6 | 7 | 8;
+  topic: TopicId;
+  repeatTier: TheoryRepeatTier;
+  examRefs: string[];
+  language: 'vi' | 'en';
+  sourceLabel: string;
+  question: Question;
 }
 
 export interface Question {

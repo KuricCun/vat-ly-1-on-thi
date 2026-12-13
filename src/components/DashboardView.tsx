@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   BookOpen,
+  BookCheck,
   ClipboardCheck,
   Layers,
   Calculator,
@@ -17,7 +18,7 @@ import {
 import { NavTab, TopicId, UserProgress } from '../types';
 import { TOPIC_META } from '../data/constants';
 import { ALL_QUESTIONS } from '../data/exams';
-import { THEORY_TRAPS } from '../data/formulas';
+import { THEORY_STATS } from '../data/theoryBank';
 import { FLASHCARDS } from '../data/flashcards';
 import { TOTAL_ROADMAP_TASKS } from '../data/roadmap';
 import { TOTAL_SBT_PROBLEMS } from '../data/sbtChecklist';
@@ -121,6 +122,13 @@ export const DashboardView: React.FC<Props> = ({
               >
                 <Flame className="h-4 w-4 text-amber-300" />
                 Ôn Câu Đã Ra Thi ({CHAPTER_BANK_STATS.total})
+              </button>
+              <button
+                onClick={() => onNavigate('theory')}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-300/60 bg-amber-500/20 px-4 py-2.5 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/30"
+              >
+                <BookCheck className="h-4 w-4 text-amber-300" />
+                Ôn Lý Thuyết ({THEORY_STATS.total} câu)
               </button>
               <button
                 onClick={() => onNavigate('formulas')}
@@ -397,8 +405,8 @@ export const DashboardView: React.FC<Props> = ({
                   1
                 </span>
                 <span>
-                  Đọc kỹ <strong>{THEORY_TRAPS.length} Bẫy lý thuyết</strong> trong Sổ tay (chiếm
-                  35–40% câu L.O.1).
+                  Cày bộ <strong>{THEORY_STATS.total} câu Lý thuyết hay lặp lại</strong> (Ch. 4–8,
+                  chiếm 35–40% câu L.O.1).
                 </span>
               </li>
               <li className="flex gap-2.5">
@@ -423,6 +431,16 @@ export const DashboardView: React.FC<Props> = ({
           </div>
 
           <div className="mt-5 space-y-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+            <button
+              onClick={() => onNavigate('theory')}
+              className="flex w-full items-center justify-between rounded-lg border border-amber-300/80 bg-amber-50/70 px-3.5 py-2.5 text-sm font-semibold text-amber-950 transition hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-950/50"
+            >
+              <span className="flex items-center gap-2">
+                <BookCheck className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                Ôn Lý Thuyết ({THEORY_STATS.total} câu)
+              </span>
+              <ArrowRight className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+            </button>
             <button
               onClick={onOpenSbtExamTested}
               className="flex w-full items-center justify-between rounded-lg border border-amber-300/80 bg-amber-50/70 px-3.5 py-2.5 text-sm font-semibold text-amber-950 transition hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-950/50"

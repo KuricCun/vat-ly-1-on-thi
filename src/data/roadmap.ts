@@ -140,10 +140,10 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd3-t4',
-        title: 'Đại trà: Quét Flashcards & Bẫy lý thuyết Nhiệt',
+        title: 'Đại trà: Cày câu Lý thuyết Nhiệt (Ch. 4–5)',
         detail:
-          'Ôn nhanh bộ Flashcards Nhiệt học để nhớ định luật Maxwell, biến thiên entropy và hiệu suất cực đại.',
-        targetTab: 'flashcards',
+          'Làm trực tiếp các câu trắc nghiệm lý thuyết Chương 4–5 về phân bố Maxwell, biến thiên entropy, chu trình Carnot và hiệu suất cực đại.',
+        targetTab: 'theory',
         audience: 'vi',
       },
     ],
@@ -214,10 +214,10 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd5-t3',
-        title: 'Rà soát Bẫy lý thuyết Điện trường tĩnh',
+        title: 'Luyện bộ câu Lý thuyết Điện trường & Vật dẫn (Ch. 6–7)',
         detail:
-          'Kiểm tra các nhận định hay gài bẫy: bên trong vật dẫn cân bằng $E = 0$, $V = \\text{const}$ (không phải $V = 0$!).',
-        targetTab: 'formulas',
+          'Thực hành trắc nghiệm lý thuyết phân biệt đường sức, mặt đẳng thế và bẫy vật dẫn cân bằng ($E = 0$, $V = \\text{const}$, không phải $V = 0$!).',
+        targetTab: 'theory',
         audience: 'all',
       },
       {
@@ -306,7 +306,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
         id: 'd7-t4',
         title: 'In Tờ Công Thức A4 & Ôn lại Bảng Hằng số',
         detail:
-          'Xuất PDF Tờ Công Thức A4 từ tab Công thức & Bẫy, rà lại các hằng số $R, k_B, \\varepsilon_0, \\mu_0, e$ và ngủ đủ giấc trước giờ thi.',
+          'Xuất PDF Tờ Công Thức A4 từ tab Công thức, rà lại các hằng số $R, k_B, \\varepsilon_0, \\mu_0, e$ và ngủ đủ giấc trước giờ thi.',
         targetTab: 'formulas',
         audience: 'all',
       },

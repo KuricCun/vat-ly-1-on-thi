@@ -1,16 +1,19 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Search, AlertTriangle, Lightbulb, BookOpen, Printer, Eye, X, CheckCircle2 } from 'lucide-react';
+import { Search, Lightbulb, Printer, Eye, X, CheckCircle2, BookCheck } from 'lucide-react';
 import { TopicId } from '../types';
-import { FORMULAS, FORMULA_CHAPTER_META, THEORY_TRAPS } from '../data/formulas';
+import { FORMULAS, FORMULA_CHAPTER_META } from '../data/formulas';
 import { TOPIC_META } from '../data/constants';
-import { MathBlock, MathText } from './MathText';
+import { MathBlock } from './MathText';
 import { CheatSheetBody } from './PrintableCheatSheet';
 
 type ChapterFilter = 'all' | 4 | 5 | 6 | 7 | 8;
 const CHAPTERS: (4 | 5 | 6 | 7 | 8)[] = [4, 5, 6, 7, 8];
 
-export const FormulasView: React.FC = () => {
-  const [section, setSection] = useState<'formulas' | 'traps'>('formulas');
+interface FormulasViewProps {
+  onOpenTheory?: () => void;
+}
+
+export const FormulasView: React.FC<FormulasViewProps> = ({ onOpenTheory }) => {
   const [topicFilter, setTopicFilter] = useState<'all' | TopicId>('all');
   const [chapterFilter, setChapterFilter] = useState<ChapterFilter>('all');
   const [query, setQuery] = useState('');
@@ -60,25 +63,6 @@ export const FormulasView: React.FC = () => {
     });
   }, [topicFilter, chapterFilter, query]);
 
-  const filteredTraps = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const effectiveTopic =
-      topicFilter !== 'all'
-        ? topicFilter
-        : chapterFilter !== 'all'
-          ? FORMULA_CHAPTER_META[chapterFilter].topic
-          : 'all';
-    return THEORY_TRAPS.filter((item) => {
-      if (effectiveTopic !== 'all' && item.topic !== effectiveTopic) return false;
-      if (!q) return true;
-      return (
-        item.statement.toLowerCase().includes(q) ||
-        item.truth.toLowerCase().includes(q) ||
-        item.examRef.toLowerCase().includes(q)
-      );
-    });
-  }, [topicFilter, chapterFilter, query]);
-
   const filterSummary = useMemo(() => {
     const parts: string[] = [];
     if (chapterFilter !== 'all') parts.push(FORMULA_CHAPTER_META[chapterFilter].shortLabel);
@@ -93,14 +77,25 @@ export const FormulasView: React.FC = () => {
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:flex-row sm:items-center dark:border-stone-800 dark:bg-stone-900">
         <div>
           <h1 className="text-xl font-extrabold text-stone-900 dark:text-stone-100">
-            Sổ Tay Công Thức &amp; Bẫy Lý Thuyết
+            Sổ Tay Công Thức &amp; Cheat Sheet A4 ({FORMULAS.length} công thức)
           </h1>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-            100% công thức &amp; bẫy L.O.1 đã kiểm chứng trực tiếp qua 27 đề thi cuối kỳ chính thức HCMUT (Chương 4–8).
+            100% công thức L.O.1 &amp; L.O.2 đã kiểm chứng trực tiếp qua 27 đề thi cuối kỳ chính thức HCMUT (Chương 4–8).
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onOpenTheory && (
+            <button
+              type="button"
+              onClick={onOpenTheory}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 shadow-xs transition hover:border-amber-500 hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/60"
+            >
+              <BookCheck className="h-3.5 w-3.5" />
+              Ôn câu lý thuyết hay ra thi →
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
@@ -118,33 +113,6 @@ export const FormulasView: React.FC = () => {
             <Printer className="h-3.5 w-3.5" />
             In Tờ Công Thức A4 (PDF)
           </button>
-
-          <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800">
-            <button
-              type="button"
-              onClick={() => setSection('formulas')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                section === 'formulas'
-                  ? 'bg-white text-amber-900 shadow-xs dark:bg-stone-900 dark:text-amber-400'
-                  : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              Công thức ({FORMULAS.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSection('traps')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                section === 'traps'
-                  ? 'bg-white text-rose-800 shadow-xs dark:bg-stone-900 dark:text-rose-400'
-                  : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
-              }`}
-            >
-              <AlertTriangle className="h-3.5 w-3.5" />
-              Bẫy lý thuyết ({THEORY_TRAPS.length})
-            </button>
-          </div>
         </div>
       </div>
 
@@ -219,113 +187,82 @@ export const FormulasView: React.FC = () => {
       </div>
 
       {/* Content */}
-      {section === 'formulas' ? (
-        filteredFormulas.length === 0 ? (
-          <div className="rounded-xl border border-stone-200 bg-white py-12 text-center text-sm text-stone-500 dark:border-stone-800 dark:bg-stone-900">
-            Không tìm thấy công thức nào khớp với bộ lọc hiện tại.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {filteredFormulas.map((item) => {
-              const meta = TOPIC_META[item.topic];
-              return (
-                <article
-                  key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 transition hover:border-amber-700/40 dark:border-stone-800 dark:bg-stone-900"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex rounded-md border border-stone-300 bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-bold text-stone-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200">
-                          Ch.{item.chapter}
-                        </span>
-                        <span
-                          className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
-                        >
-                          {meta.shortLabel} • {item.subtopic}
-                        </span>
-                      </div>
-                      {item.frequency === 'high' && (
-                        <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-400">
-                          ★ Rất hay ra thi
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="mt-2.5 text-base font-bold text-stone-900 dark:text-stone-100">
-                      {item.title}
-                    </h3>
-
-                    <div className="my-3 rounded-lg border border-stone-200/80 bg-[#faf7f2] px-3.5 py-2.5 text-stone-900 dark:border-stone-700 dark:bg-stone-950/60 dark:text-stone-100">
-                      <MathBlock latex={item.latex} display />
-                    </div>
-
-                    <ul className="space-y-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-                      {item.variables.map((v, i) => (
-                        <li key={i} className="flex gap-1.5">
-                          <span className="text-amber-700 dark:text-amber-400">•</span>
-                          <span>{v}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-4 space-y-2.5">
-                    {item.tip && (
-                      <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-                        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
-                        <span>
-                          <strong>Mẹo giải nhanh:</strong> {item.tip}
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-1.5 border-t border-stone-100 pt-2.5 dark:border-stone-800">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-400">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Đã kiểm chứng đề thi:
-                      </span>
-                      {item.examRefs.map((ref) => (
-                        <span
-                          key={ref}
-                          className="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-stone-700 dark:border-stone-700 dark:bg-stone-800/80 dark:text-stone-300"
-                        >
-                          {ref}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )
+      {filteredFormulas.length === 0 ? (
+        <div className="rounded-xl border border-stone-200 bg-white py-12 text-center text-sm text-stone-500 dark:border-stone-800 dark:bg-stone-900">
+          Không tìm thấy công thức nào khớp với bộ lọc hiện tại.
+        </div>
       ) : (
-        <div className="space-y-3">
-          {filteredTraps.map((trap, idx) => {
-            const meta = TOPIC_META[trap.topic];
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {filteredFormulas.map((item) => {
+            const meta = TOPIC_META[item.topic];
             return (
-              <div
-                key={trap.id}
-                className="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+              <article
+                key={item.id}
+                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 transition hover:border-amber-700/40 dark:border-stone-800 dark:bg-stone-900"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
-                  >
-                    Bẫy #{idx + 1} • {meta.shortLabel}
-                  </span>
-                  <span className="font-mono text-xs text-stone-500 dark:text-stone-400">
-                    Xuất hiện: {trap.examRef}
-                  </span>
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex rounded-md border border-stone-300 bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-bold text-stone-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200">
+                        Ch.{item.chapter}
+                      </span>
+                      <span
+                        className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+                      >
+                        {meta.shortLabel} • {item.subtopic}
+                      </span>
+                    </div>
+                    {item.frequency === 'high' && (
+                      <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-400">
+                        ★ Rất hay ra thi
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-2.5 text-base font-bold text-stone-900 dark:text-stone-100">
+                    {item.title}
+                  </h3>
+
+                  <div className="my-3 rounded-lg border border-stone-200/80 bg-[#faf7f2] px-3.5 py-2.5 text-stone-900 dark:border-stone-700 dark:bg-stone-950/60 dark:text-stone-100">
+                    <MathBlock latex={item.latex} display />
+                  </div>
+
+                  <ul className="space-y-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+                    {item.variables.map((v, i) => (
+                      <li key={i} className="flex gap-1.5">
+                        <span className="text-amber-700 dark:text-amber-400">•</span>
+                        <span>{v}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <p className="mt-2.5 text-sm font-semibold text-rose-800 dark:text-rose-400">
-                  Ngộ nhận: {trap.statement}
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
-                  <MathText text={trap.truth} />
-                </p>
-              </div>
+
+                <div className="mt-4 space-y-2.5">
+                  {item.tip && (
+                    <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                      <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
+                      <span>
+                        <strong>Mẹo giải nhanh:</strong> {item.tip}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-1.5 border-t border-stone-100 pt-2.5 dark:border-stone-800">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Đã kiểm chứng đề thi:
+                    </span>
+                    {item.examRefs.map((ref) => (
+                      <span
+                        key={ref}
+                        className="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-stone-700 dark:border-stone-700 dark:bg-stone-800/80 dark:text-stone-300"
+                      >
+                        {ref}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </article>
             );
           })}
         </div>

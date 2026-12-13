@@ -69,7 +69,8 @@ interface Props {
 }
 
 const TARGET_TAB_LABELS: Record<Exclude<NavTab, 'dashboard' | 'roadmap'>, string> = {
-  formulas: 'Công thức & Bẫy',
+  theory: 'Ôn lý thuyết',
+  formulas: 'Công thức',
   exams: 'Luyện đề thi',
   oisp: 'OISP Tiếng Anh',
   studyhub: 'Video & Tự luận',
