@@ -24,8 +24,8 @@ export const FORMULA_CHAPTER_META: Record<
   },
   7: {
     chapter: 7,
-    shortLabel: 'Ch.7: Vật dẫn & Điện môi',
-    label: 'Chương 7: Vật dẫn, Tụ điện & Điện môi',
+    shortLabel: 'Ch.7: Vật dẫn (chỉ LT)',
+    label: 'Chương 7: Vật dẫn, Tụ & Điện môi (Chỉ lý thuyết — giảm tải BT & Hall)',
     topic: 'electrostatics',
   },
   8: {
@@ -160,17 +160,17 @@ export const FORMULAS: FormulaItem[] = [
     id: 'th-7',
     topic: 'thermo',
     chapter: 5,
-    subtopic: 'Nguyên lý II & Máy nhiệt',
-    title: 'Hệ số làm lạnh (Máy lạnh) & Máy bơm nhiệt',
+    subtopic: 'Nguyên lý II & Máy lạnh',
+    title: 'Hệ số làm lạnh (Máy lạnh / Tủ lạnh Carnot)',
     latex:
-      '\\varepsilon_{\\text{lạnh}} = \\frac{|Q_2|}{A} \\le \\frac{T_2}{T_1 - T_2}, \\qquad K_{\\text{bơm nhiệt}} = \\frac{|Q_1|}{A} \\le \\frac{T_1}{T_1 - T_2} = \\varepsilon_{\\text{lạnh}} + 1',
+      '\\varepsilon_{\\text{lạnh}} = \\frac{|Q_2|}{A} \\le \\frac{T_2}{T_1 - T_2}',
     variables: [
-      'Máy lạnh lấy nhiệt Q₂ từ phòng lạnh (T₂)',
-      'Máy bơm nhiệt đưa nhiệt Q₁ vào phòng ấm (T₁)',
+      'Máy lạnh lấy nhiệt |Q₂| từ phòng lạnh (T₂) bằng công tiêu thụ A',
+      'T₁: nhiệt độ môi trường nóng (K); T₂: nhiệt độ nguồn lạnh (K)',
     ],
-    tip: 'Phân biệt kỹ đề hỏi "máy lạnh" (tử số là T₂) hay "máy bơm nhiệt/sưởi ấm" (tử số là T₁).',
+    tip: 'Giảm tải máy bơm nhiệt — chỉ cần nhớ hệ số làm lạnh máy lạnh / tủ lạnh (tử số là T₂, tính bằng Kelvin).',
     frequency: 'high',
-    examRefs: ['HK251 (Q7)', 'K23 (Q23)', 'HK232-2231 (Q12)', 'HK212-1001 (Q10)', 'HK212-1002 (Q10)', 'HK201-Ca2 (Q35)'],
+    examRefs: ['K23 (Q23)', 'HK212-1002 (Q10)', 'HK201-Ca2 (Q35)', 'HK181-Ca1 (Q24)'],
   },
   {
     id: 'th-8',
@@ -275,40 +275,40 @@ export const FORMULAS: FormulaItem[] = [
     examRefs: ['HK201-Ca1 (Q27)', 'HK201-Ca2 (Q24)', 'HK201-Ca3 (Q28)', 'HK191-Đ1 (Q17)', 'HK181-Ca1 (Q17, Q29)'],
   },
 
-  // ================= CHƯƠNG 7: VẬT DẪN, TỤ ĐIỆN & ĐIỆN MÔI =================
+  // ================= CHƯƠNG 7: VẬT DẪN, TỤ ĐIỆN & ĐIỆN MÔI (CHỈ LÝ THUYẾT) =================
   {
     id: 'el-5',
     topic: 'electrostatics',
     chapter: 7,
-    subtopic: 'Vật dẫn cân bằng tĩnh điện',
-    title: 'Vật dẫn cân bằng tĩnh điện & Hai quả cầu nối dây',
+    subtopic: 'Vật dẫn cân bằng tĩnh điện (Lý thuyết)',
+    title: 'Vật dẫn cân bằng tĩnh điện & Màn chắn tĩnh điện',
     latex:
-      '\\vec{E}_{\\text{trong}} = \\vec{0}, \\quad V = \\text{const}, \\quad \\frac{Q_1}{R_1} = \\frac{Q_2}{R_2} \\Rightarrow Q_1 = Q\\frac{R_1}{R_1+R_2}',
+      '\\vec{E}_{\\text{trong}} = \\vec{0}, \\qquad V = \\text{const (khối đẳng thế)}, \\qquad \\vec{E}_{\\text{mặt}} \\perp \\text{bề mặt}',
     variables: [
-      'Điện tích chỉ phân bố trên bề mặt ngoài vật dẫn; E vuông góc bề mặt',
-      'Hai quả cầu xa nhau nối dây: V₁ = V₂ ⇒ Q tỉ lệ thuận với bán kính R',
-      'Vỏ cầu dẫn / khoang rỗng chứa q: q_mặt trong = -q_tâm; q_mặt ngoài = q_vỏ + q_tâm',
+      'Điện tích chỉ phân bố trên bề mặt ngoài vật dẫn (chỉ electron di chuyển trong kim loại)',
+      'Khi chạm hai vật kim loại hoặc nối dây dẫn: đạt cân bằng khi điện thế V₁ = V₂',
+      'Trong khoang rỗng của vật dẫn không chứa điện tích thì E_rỗng = 0 (màn chắn tĩnh điện)',
     ],
-    tip: 'Khi đặt điện tích q vào khoang rỗng của vật dẫn cô lập có tổng điện tích Q_vật, mặt trong cảm ứng -q còn mặt ngoài mang Q_vật + q.',
+    tip: 'Chương 7 chỉ thi lý thuyết (giảm tải bài tập tính toán & hiệu ứng Hall): nắm chắc E_trong = 0, V = const (không phải V = 0!) và điện hưởng.',
     frequency: 'high',
-    examRefs: ['HK251 (Q21)', 'HK241 (Q21, Q23)', 'K23 (Q13)', 'HK232-2231 (Q16, Q18, Q36)', 'HK221-Ca1 (Q28)', 'HK212 (Q13)'],
+    examRefs: ['HK232-2231 (Q16)', 'HK221-Ca1 (Q28)', 'HK221-Ca1 (Q17)', 'SBT Ch.7 (#17, #19, #20)'],
   },
   {
     id: 'el-6',
     topic: 'electrostatics',
     chapter: 7,
-    subtopic: 'Tụ điện & Năng lượng điện trường',
-    title: 'Tụ điện & Năng lượng điện trường',
+    subtopic: 'Tụ điện & Mật độ năng lượng (Lý thuyết)',
+    title: 'Tính chất điện dung C & Mật độ năng lượng điện trường',
     latex:
-      'C_{\\text{phẳng}} = \\frac{\\varepsilon\\varepsilon_0 S}{d}, \\quad W = \\frac{1}{2}CU^2 = \\frac{Q^2}{2C}, \\quad w_e = \\frac{1}{2}\\varepsilon\\varepsilon_0 E^2, \\quad W_{\\text{ngoài}} = \\frac{k Q^2}{2R}',
+      'C = \\frac{Q}{U}, \\qquad w_e = \\frac{1}{2}\\varepsilon\\varepsilon_0 E^2 = \\frac{D^2}{2\\varepsilon\\varepsilon_0}',
     variables: [
+      'Điện dung C chỉ phụ thuộc hình dạng, kích thước, vị trí hai bản và điện môi (KHÔNG phụ thuộc Q, U)',
       'Ngắt nguồn rồi đưa điện môi vào: Q = const, C tăng ε lần; U, E, W giảm ε lần',
       'Giữ nguồn nối rồi đưa điện môi vào: U = const; C, Q, W tăng ε lần; E không đổi',
-      'w_e: mật độ năng lượng điện trường (J/m³), phụ thuộc hằng số điện môi ε',
     ],
-    tip: 'Năng lượng điện trường bên ngoài mặt cầu/quả cầu tích điện Q bán kính R trong không khí là W_ngoài = kQ²/(2R).',
+    tip: 'Hay ra câu lý thuyết: w_e phụ thuộc hằng số điện môi ε, còn điện dung C không phụ thuộc hiệu điện thế U.',
     frequency: 'high',
-    examRefs: ['HK212 (Q20)', 'HK201-Ca1 (Q5)', 'HK201-Ca2 (Q16, Q40)', 'HK191-Đ2 (Q24)', 'HK181-Ca1 (Q1)', '2018-EN (Q20)'],
+    examRefs: ['HK201-Ca1 (Q5)', 'HK201-Ca3 (Câu tụ)', '2018-EN (Q20)', 'HK191-Đ2 (Q17)', 'SBT Ch.7 (#24)'],
   },
   {
     id: 'el-7',

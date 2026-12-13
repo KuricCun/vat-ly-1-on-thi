@@ -58,9 +58,9 @@ export const SBT_CHAPTER_EXAMS: ExamSet[] = [
   {
     id: 'sbt-ch7',
     code: 'SBT CH.7',
-    title: 'SBT A1 — Chương 7: Vật dẫn & Điện môi',
-    subtitle: `${SBT_CH7_QUESTIONS.length} câu SBT đã ra thi • Vật dẫn cân bằng tĩnh điện, Tụ điện`,
-    durationMinutes: 30,
+    title: 'SBT A1 — Chương 7: Vật dẫn & Điện môi (chỉ lý thuyết)',
+    subtitle: `${SBT_CH7_QUESTIONS.length} câu lý thuyết đã ra thi • Giảm tải bài tập & hiệu ứng Hall`,
+    durationMinutes: 20,
     language: 'vi',
     sourceNote: 'Sách Bài Tập Vật Lý Đại Cương A1 HCMUT — Chương 7 (lọc từ 27 đề thi)',
     questions: SBT_CH7_QUESTIONS,

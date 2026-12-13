@@ -110,8 +110,8 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
   {
     day: 3,
     tier: 'tier2',
-    title: 'Nguyên lý II, Entropy, Máy nhiệt & Chống bẫy L.O.1',
-    goal: 'Ăn trọn điểm Entropy, máy lạnh/bơm nhiệt và các câu hỏi lý thuyết Nhiệt.',
+    title: 'Nguyên lý II, Entropy, Máy lạnh & Lý thuyết Nhiệt',
+    goal: 'Ăn trọn điểm Entropy, máy lạnh Carnot (đã giảm tải máy bơm nhiệt) và các câu hỏi lý thuyết Nhiệt.',
     estHours: '3 giờ',
     tasks: [
       {
@@ -198,9 +198,9 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
     tasks: [
       {
         id: 'd5-t1',
-        title: 'Giải SBT Ch.7: Vật dẫn & Điện môi (18 bài)',
+        title: 'Ôn SBT Ch.7: Lý thuyết Vật dẫn & Điện môi (15 bài)',
         detail:
-          'Hoàn thành bài 1–5, 12, 13, 17, 19, 20, 22–25, 39, 52, 53, 62. Chú ý hai kịch bản chèn điện môi: ngắt nguồn ($Q = \\text{const}$) vs giữ nguồn ($U = \\text{const}$).',
+          'Hoàn thành 15 bài lý thuyết trọng tâm 1–5, 12, 13, 17, 19, 20, 22–25, 53 (Chương 7 chỉ thi lý thuyết, đã giảm tải bài tập & hiệu ứng Hall).',
         sbtRef: 'ch7-main',
         audience: 'all',
       },

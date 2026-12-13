@@ -142,26 +142,6 @@ export const SBT_CH78_TO_EN: Record<string, QuestionTranslation> = {
       'The electric field energy density depends on the dielectric constant.',
     ],
   },
-  'sbt-ch7-39': {
-    lang: 'en',
-    text: 'A copper plate of thickness $b$ is inserted into a parallel-plate air capacitor with plate area $S$ as shown in Figure 7.1. The thickness of the plate is exactly half the distance between the plates. What is the capacitance after inserting the copper plate?',
-    options: [
-      '$\\dfrac{\\varepsilon_0 S}{b}$.',
-      '$\\dfrac{2\\varepsilon_0 S}{b}$.',
-      '$\\dfrac{\\varepsilon_0 S}{2b}$.',
-      '$\\dfrac{\\varepsilon_0 S}{4b}$.',
-    ],
-  },
-  'sbt-ch7-52': {
-    lang: 'en',
-    text: 'Two conducting spheres with diameters of $0{,}4\\text{ m}$ and $1\\text{ m}$, respectively, are placed at a distance much larger than their diameters. The two spheres are charged to $7 \\cdot 10^{-6}\\text{ C}$ and connected by a thin conducting wire. Neglecting the charge on the wire, the charge on the sphere with diameter $1\\text{ m}$ is',
-    options: [
-      '$2 \\cdot 10^{-6}\\text{ C}$.',
-      '$3{,}5 \\cdot 10^{-6}\\text{ C}$.',
-      '$7 \\cdot 10^{-6}\\text{ C}$.',
-      '$5 \\cdot 10^{-6}\\text{ C}$.',
-    ],
-  },
   'sbt-ch7-53': {
     lang: 'en',
     text: 'Two conducting spheres with diameters of $0{,}4\\text{ m}$ and $1\\text{ m}$, respectively, are placed at a distance much larger than their diameters. The two spheres are charged to $7 \\cdot 10^{-6}\\text{ C}$ and connected by a thin conducting wire. Neglecting the charge on the wire, compare the electric potentials of the two spheres.',
@@ -170,16 +150,6 @@ export const SBT_CH78_TO_EN: Record<string, QuestionTranslation> = {
       'The electric potential of the larger sphere is twice that of the smaller sphere.',
       'The electric potential of the smaller sphere is twice that of the larger sphere.',
       'No correct answer.',
-    ],
-  },
-  'sbt-ch7-62': {
-    lang: 'en',
-    text: 'A parallel-plate capacitor with plate area $S$ is completely filled with two dielectrics with dielectric constants as shown in Figure 7.2; the distance between the two plates is $d$. Determine the capacitance $C$ of the system.',
-    options: [
-      '$\\dfrac{\\varepsilon_0 S}{d}\\left(\\dfrac{\\varepsilon_1 + \\varepsilon_2}{2}\\right)$.',
-      '$\\dfrac{\\varepsilon_0 S}{d}\\left(\\dfrac{\\varepsilon_1 - \\varepsilon_2}{2}\\right)$.',
-      '$\\dfrac{\\varepsilon_0 S}{2d}\\left(\\dfrac{\\varepsilon_1 + \\varepsilon_2}{2}\\right)$.',
-      '$\\dfrac{2\\varepsilon_0 S}{d}\\left(\\dfrac{\\varepsilon_1 + \\varepsilon_2}{2}\\right)$.',
     ],
   },
 

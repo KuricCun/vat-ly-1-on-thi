@@ -517,8 +517,8 @@ export const SBT_EXAM_MATCHES: SbtExamMatch[] = [
   {
     sbtKey: 'ch5-48',
     level: 'pattern',
-    patternTag: 'Máy lạnh & Bơm nhiệt Carnot',
-    examRefs: ['HK191-Đ3 Câu 6', 'HK171-Ca2 Câu 38', 'HK232-2231 Q12', 'HK212-1002 Q10'],
+    patternTag: 'Máy lạnh Carnot',
+    examRefs: ['HK191-Đ3 Câu 6', 'HK171-Ca2 Câu 38', 'HK212-1002 Q10'],
     frequency: 'high',
   },
   {
@@ -539,8 +539,8 @@ export const SBT_EXAM_MATCHES: SbtExamMatch[] = [
   {
     sbtKey: 'ch5-54',
     level: 'exact',
-    patternTag: 'Máy lạnh & Bơm nhiệt Carnot',
-    examRefs: ['K23 Câu 23', 'EN-HK161 Q4', 'HK181-Ca1 Câu 24', 'HK232-2231 Q12', 'HK212-1001 Q10', 'HK212-1002 Q10'],
+    patternTag: 'Máy lạnh Carnot',
+    examRefs: ['K23 Câu 23', 'EN-HK161 Q4', 'HK181-Ca1 Câu 24', 'HK212-1001 Q10', 'HK212-1002 Q10'],
     officialSnippet: 'Một tủ lạnh hoạt động theo chu trình Carnot, làm lạnh căn phòng xuống nhiệt độ20°C và thải nhiệt ra môi trường ởnhiệt độ40°C. Hãy tính hệ sốlàm lạnh của máy. 14,65',
     frequency: 'very-high',
   },
@@ -577,7 +577,7 @@ export const SBT_EXAM_MATCHES: SbtExamMatch[] = [
   {
     sbtKey: 'ch5-64',
     level: 'exact',
-    patternTag: 'Máy lạnh & Bơm nhiệt Carnot',
+    patternTag: 'Máy lạnh Carnot',
     examRefs: ['HK181-Ca1 Câu 15', 'HK212-1002 Q10'],
     officialSnippet: 'Tủlạnh hoạt động theo chu trình Carnot hoạt động với nhiệt độphòng là 22°C và nhiệt độngăn lạnh là −22°C. Mỗi 2 phút, tủchuyển 30 g nước ở22°C thành nước đá −22°C. Tính công suất cung cấp cho tủ lạnh, biết n...',
     frequency: 'high',
@@ -1287,33 +1287,11 @@ export const SBT_EXAM_MATCHES: SbtExamMatch[] = [
     frequency: 'very-high',
   },
   {
-    sbtKey: 'ch7-39',
-    level: 'pattern',
-    patternTag: 'Tụ điện phẳng chèn bản kim loại / ghép điện môi',
-    examRefs: ['HK181-Ca2 Câu 12', 'HK171-Ca1 Câu 25'],
-    frequency: 'very-high',
-  },
-  {
-    sbtKey: 'ch7-52',
-    level: 'exact',
-    patternTag: 'Nối hai quả cầu dẫn điện khác bán kính',
-    examRefs: ['HK221-Ca3 Câu 29', 'HK212 Câu 13'],
-    officialSnippet: 'Hai quả cầu kim loại có bán kính lần lượt là 8 cm và 5 cm, được nối với nhau bằng một dây dẫn mảnh. Chúng được tích điện với điện tích tổng cộng là Q = 13 · 10−8 C. Điện thếcủa hai quả cầu lần lượt là: V1 =...',
-    frequency: 'very-high',
-  },
-  {
     sbtKey: 'ch7-53',
     level: 'exact',
     patternTag: 'Nối hai quả cầu dẫn điện khác bán kính',
     examRefs: ['HK221-Ca3 Câu 29', 'HK212 Câu 13'],
     officialSnippet: 'Hai quả cầu kim loại có bán kính lần lượt là 8 cm và 5 cm, được nối với nhau bằng một dây dẫn mảnh. Chúng được tích điện với điện tích tổng cộng là Q = 13 · 10−8 C. Điện thếcủa hai quả cầu lần lượt là: V1 =...',
-    frequency: 'very-high',
-  },
-  {
-    sbtKey: 'ch7-62',
-    level: 'pattern',
-    patternTag: 'Tụ điện phẳng chèn bản kim loại / ghép điện môi',
-    examRefs: ['HK181-Ca2 Câu 12', 'HK181-Ca2 Câu 23'],
     frequency: 'very-high',
   },
   {

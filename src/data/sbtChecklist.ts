@@ -165,9 +165,9 @@ export const SBT_SECTIONS: SbtSection[] = [
     chapter: 7,
     chapterTitle: 'Ch.7: Vật dẫn trong điện trường tĩnh, điện môi',
     topic: 'electrostatics',
-    subtopic: 'Toàn bộ bài trọng tâm Chương 7',
-    rawRangeText: '1–5, 12, 13, 17, 19, 20, 22–25, 39, 52, 53, 62',
-    problems: expandRanges([[1, 5], 12, 13, 17, 19, 20, [22, 25], 39, 52, 53, 62]),
+    subtopic: 'Lý thuyết trọng tâm Chương 7 (đã giảm tải bài tập)',
+    rawRangeText: '1–5, 12, 13, 17, 19, 20, 22–25, 53 (chỉ lý thuyết)',
+    problems: expandRanges([[1, 5], 12, 13, 17, 19, 20, [22, 25], 53]),
   },
   {
     id: 'ch8-main',

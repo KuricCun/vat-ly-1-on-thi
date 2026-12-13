@@ -33,9 +33,9 @@ export const FLASHCARDS: Flashcard[] = [
   {
     id: 'fc-5',
     topic: 'thermo',
-    front: 'Phân biệt hệ số làm lạnh $\\varepsilon$ (tủ lạnh) và hệ số bơm nhiệt $K$ (máy sưởi) Carnot?',
-    back: 'Tủ lạnh lấy nhiệt từ nguồn lạnh $T_2$; Máy bơm nhiệt đẩy nhiệt vào nguồn nóng $T_1$. Luôn có $K = \\varepsilon + 1$.',
-    formula: '\\varepsilon = \\frac{T_2}{T_1 - T_2}, \\qquad K = \\frac{T_1}{T_1 - T_2}',
+    front: 'Công thức hệ số làm lạnh $\\varepsilon$ của máy lạnh / tủ lạnh Carnot lý tưởng?',
+    back: 'Máy lạnh lấy nhiệt $|Q_2|$ từ nguồn lạnh $T_2$ bằng công tiêu thụ $A$ (Chương Nhiệt đã giảm tải máy bơm nhiệt).',
+    formula: '\\varepsilon_{\\text{lạnh}} = \\frac{|Q_2|}{A} \\le \\frac{T_2}{T_1 - T_2}',
   },
   {
     id: 'fc-6',
@@ -91,9 +91,9 @@ export const FLASHCARDS: Flashcard[] = [
   {
     id: 'fc-13',
     topic: 'electrostatics',
-    front: 'Hai quả cầu kim loại bán kính $R_1, R_2$ đặt rất xa nhau, nối bằng dây dẫn mảnh. Điện tích chia theo tỉ lệ nào?',
-    back: 'Khi cân bằng tĩnh điện, điện thế bằng nhau ($V_1 = V_2 \\Rightarrow kQ_1/R_1 = kQ_2/R_2$), nên điện tích tỉ lệ thuận với bán kính.',
-    formula: '\\frac{Q_1}{Q_2} = \\frac{R_1}{R_2}, \\qquad Q_1 = Q_{\\text{tổng}}\\frac{R_1}{R_1 + R_2}',
+    front: 'Hai quả cầu kim loại khác kích thước nối với nhau bằng dây dẫn mảnh (cân bằng tĩnh điện). So sánh điện thế của chúng?',
+    back: 'Khi nối dây, chúng hợp thành một vật dẫn cân bằng tĩnh điện (khối đẳng thế), nên điện thế của hai quả cầu luôn BẰNG NHAU.',
+    formula: 'V_1 = V_2 = \\text{const}, \\qquad \\vec{E}_{\\text{trong}} = \\vec{0}',
   },
   {
     id: 'fc-14',

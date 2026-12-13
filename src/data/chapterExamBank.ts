@@ -6,6 +6,34 @@ import { SBT_EXAM_MATCH_BY_KEY } from './sbtExamMatches';
 const CHAPTERS: readonly (4 | 5 | 6 | 7 | 8)[] = [4, 5, 6, 7, 8];
 
 /**
+ * Các câu thuộc phần giảm tải chương trình (Chương Nhiệt giảm tải máy bơm nhiệt;
+ * Chương 7 chỉ ôn lý thuyết — giảm tải bài tập tính toán & hiệu ứng Hall).
+ */
+const SYLLABUS_EXCLUDED_OFFICIAL_IDS = new Set<string>([
+  // Chương 5 — Máy bơm nhiệt (giảm tải)
+  'hk251-7',
+  'hk232-2231-12',
+  'hk212-1001-10',
+  // Chương 7 — Bài tập tính toán (chỉ giữ câu lý thuyết)
+  'hk251-21',
+  'hk241-21',
+  'hk241-23',
+  'hk241-24',
+  'hk241-25',
+  'hk241-27',
+  'hk232-2231-18',
+  'hk232-2231-19',
+  'hk232-2231-24',
+  'hk232-2231-25',
+  'hk232-2231-36',
+  'hk212-1001-31',
+  'hk212-1001-32',
+  'oisp-extra-20',
+  'oisp-extra-22',
+  'oisp-extra-23',
+]);
+
+/**
  * Phân loại chính xác Chương 4–8 cho các câu hỏi trong các bộ đề cũ
  * (exam01.ts, exam02.ts, exam03.ts, examEn.ts) chưa gắn trường `chapter`.
  */
@@ -193,6 +221,7 @@ const orderedOfficialGroups: OfficialGroup[] = [];
 
 for (const exam of OFFICIAL_FINAL_EXAMS) {
   for (const q of exam.questions) {
+    if (SYLLABUS_EXCLUDED_OFFICIAL_IDS.has(q.id)) continue;
     const fp = questionFingerprint(q);
     const tags = extractSourceTags(exam.id, q);
     const existing = officialByFingerprint.get(fp);
@@ -271,15 +300,15 @@ const CHAPTER_BANK_META: Record<4 | 5 | 6 | 7 | 8, { title: string; subtitle: st
   },
   5: {
     title: 'Tổng ôn Chương 5: Nguyên lý Nhiệt động lực học',
-    subtitle: 'Nguyên lý I & II, Chu trình Carnot/Stirling, Máy nhiệt & Entropy',
+    subtitle: 'Nguyên lý I & II, Chu trình Carnot/Stirling, Máy lạnh & Entropy (giảm tải bơm nhiệt)',
   },
   6: {
     title: 'Tổng ôn Chương 6: Điện trường tĩnh & Định lý Gauss',
     subtitle: 'Coulomb, Thông lượng, Vật mang điện phân bố đều & Điện thế',
   },
   7: {
-    title: 'Tổng ôn Chương 7: Vật dẫn, Tụ điện & Điện môi',
-    subtitle: 'Vật dẫn cân bằng tĩnh điện, Hai quả cầu nối dây, Tụ & Phân cực điện môi',
+    title: 'Tổng ôn Chương 7: Vật dẫn, Tụ điện & Điện môi (chỉ lý thuyết)',
+    subtitle: 'Chỉ ôn lý thuyết cân bằng tĩnh điện, tụ & điện môi (giảm tải bài tập & Hall)',
   },
   8: {
     title: 'Tổng ôn Chương 8: Từ trường & Cảm ứng điện từ',

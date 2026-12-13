@@ -240,44 +240,6 @@ export const SBT_CH7_QUESTIONS: SbtQuestion[] = [
       'Trong phạm vi điện trường tĩnh học của chương trình Vật lý đại cương, các đặc trưng điện môi được xét ở trạng thái tĩnh (không xét sự phụ thuộc tần số), trong khi B, C, D đều là các tính chất đúng của điện dung và năng lượng điện trường. Đáp án chuẩn SBT: **A**.',
   },
   {
-    id: 'sbt-ch7-39',
-    sbtKey: 'ch7-39',
-    chapter: 7,
-    number: 39,
-    topic: 'electrostatics',
-    text: 'Một tấm đồng có độ dày $b$ được đưa vào một tụ không khí phẳng có diện tích bản $S$ như Hình 7.1. Chiều dày tấm đúng bằng một nửa khoảng cách giữa các bản. Hỏi điện dung sau khi đưa tấm đồng vào?',
-    options: [
-      '$\\dfrac{\\varepsilon_0 S}{b}$.',
-      '$\\dfrac{2\\varepsilon_0 S}{b}$.',
-      '$\\dfrac{\\varepsilon_0 S}{2b}$.',
-      '$\\dfrac{\\varepsilon_0 S}{4b}$.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Chiều dày tấm đồng là $b = \\dfrac{d}{2} \\Rightarrow d = 2b$. Tấm đồng là vật dẫn đẳng thế nên khi đưa vào giữa hai bản tụ, bề dày khoảng không khí còn lại bằng $d - b = 2b - b = b$. Điện dung của tụ lúc này là $C = \\dfrac{\\varepsilon_0 S}{d - b} = \\dfrac{\\varepsilon_0 S}{b}$. Đáp án chuẩn SBT: **A**.',
-    figureRef: 'Hình 7.1',
-    imageUrl: 'ch7-39.jpg',
-    figureCaption: 'Hình 7.1',
-    sourcePdfPage: 358,
-  },
-  {
-    id: 'sbt-ch7-52',
-    sbtKey: 'ch7-52',
-    chapter: 7,
-    number: 52,
-    topic: 'electrostatics',
-    text: 'Hai quả cầu dẫn điện có đường kính lần lượt là $0{,}4\\text{ m}$ và $1\\text{ m}$ được đặt cách xa nhau một khoảng lớn so với đường kính của chúng. Hai quả cầu được tích điện đến $7 \\cdot 10^{-6}\\text{ C}$ và nối với nhau bằng dây dẫn mỏng. Bỏ qua điện tích của sợi dây thì điện tích của quả cầu có đường kính $1\\text{ m}$ là',
-    options: [
-      '$2 \\cdot 10^{-6}\\text{ C}$.',
-      '$3{,}5 \\cdot 10^{-6}\\text{ C}$.',
-      '$7 \\cdot 10^{-6}\\text{ C}$.',
-      '$5 \\cdot 10^{-6}\\text{ C}$.',
-    ],
-    correctIndex: 3,
-    explanation:
-      'Hai quả cầu đặt rất xa nhau và nối với nhau bằng dây dẫn nên khi cân bằng tĩnh điện chúng có cùng điện thế: $V_1 = V_2 \\Rightarrow \\dfrac{q_1}{R_1} = \\dfrac{q_2}{R_2} \\Rightarrow \\dfrac{q_1}{d_1} = \\dfrac{q_2}{d_2}$. Với $d_1 = 0{,}4\\text{ m}$, $d_2 = 1\\text{ m}$ và $q_1 + q_2 = 7 \\cdot 10^{-6}\\text{ C}$, ta có $q_2 = \\dfrac{d_2}{d_1 + d_2}Q = \\dfrac{1}{0{,}4 + 1} \\cdot 7 \\cdot 10^{-6} = 5 \\cdot 10^{-6}\\text{ C}$. Đáp án chuẩn SBT: **D**.',
-  },
-  {
     id: 'sbt-ch7-53',
     sbtKey: 'ch7-53',
     chapter: 7,
@@ -293,26 +255,5 @@ export const SBT_CH7_QUESTIONS: SbtQuestion[] = [
     correctIndex: 0,
     explanation:
       'Khi hai quả cầu dẫn điện được nối với nhau bằng dây dẫn mỏng, chúng hợp thành một hệ vật dẫn cân bằng tĩnh điện (khối đẳng thế), do đó điện thế của hai quả cầu bằng nhau. Đáp án chuẩn SBT: **A**.',
-  },
-  {
-    id: 'sbt-ch7-62',
-    sbtKey: 'ch7-62',
-    chapter: 7,
-    number: 62,
-    topic: 'electrostatics',
-    text: 'Một tụ phẳng có diện tích bản $S$ được lắp đầy bằng hai chất điện môi với hằng số điện môi như Hình 7.2, khoảng cách giữa hai bản tụ là $d$. Xác định điện dung $C$ của hệ.',
-    options: [
-      '$\\dfrac{\\varepsilon_0 S}{d}\\left(\\dfrac{\\varepsilon_1 + \\varepsilon_2}{2}\\right)$.',
-      '$\\dfrac{\\varepsilon_0 S}{d}\\left(\\dfrac{\\varepsilon_1 - \\varepsilon_2}{2}\\right)$.',
-      '$\\dfrac{\\varepsilon_0 S}{2d}\\left(\\dfrac{\\varepsilon_1 + \\varepsilon_2}{2}\\right)$.',
-      '$\\dfrac{2\\varepsilon_0 S}{d}\\left(\\dfrac{\\varepsilon_1 + \\varepsilon_2}{2}\\right)$.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Theo Hình 7.2, hai lớp điện môi $\\varepsilon_1, \\varepsilon_2$ chia đôi diện tích bản tụ (mỗi phần có diện tích $\\dfrac{S}{2}$ và bề dày $d$), tương đương hai tụ điện mắc song song: $C = C_1 + C_2 = \\dfrac{\\varepsilon_0 \\varepsilon_1 (S/2)}{d} + \\dfrac{\\varepsilon_0 \\varepsilon_2 (S/2)}{d} = \\dfrac{\\varepsilon_0 S}{d}\\left(\\dfrac{\\varepsilon_1 + \\varepsilon_2}{2}\\right)$. Đáp án chuẩn SBT: **A**.',
-    figureRef: 'Hình 7.2',
-    imageUrl: 'ch7-62.jpg',
-    figureCaption: 'Hình 7.2',
-    sourcePdfPage: 363,
   },
 ];

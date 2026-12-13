@@ -14,7 +14,6 @@ export const CalculatorView: React.FC = () => {
   const eta = validCarnot ? 1 - T2 / T1 : 0;
   const workOut = validCarnot ? eta * qHot : 0;
   const copFridge = validCarnot ? T2 / (T1 - T2) : 0;
-  const copPump = validCarnot ? T1 / (T1 - T2) : 0;
 
   // 2. Electrostatics (Coulomb & Concentric spheres)
   const [q1Micro, setQ1Micro] = useState(4);
@@ -64,7 +63,7 @@ export const CalculatorView: React.FC = () => {
               <h2 className="text-base font-bold">Chu trình Carnot &amp; Máy nhiệt</h2>
             </div>
             <div className="my-2 text-xs text-stone-500">
-              <MathBlock latex="\\eta = 1 - \\frac{T_2}{T_1},\\ \\varepsilon = \\frac{T_2}{T_1-T_2},\\ K = \\frac{T_1}{T_1-T_2}" />
+              <MathBlock latex="\\eta = 1 - \\frac{T_2}{T_1},\\ \\varepsilon = \\frac{T_2}{T_1-T_2}" />
             </div>
 
             <div className="mt-4 space-y-3 text-sm">
@@ -120,12 +119,8 @@ export const CalculatorView: React.FC = () => {
                   <strong className="font-mono">{workOut.toFixed(1)} J</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span>Hệ số làm lạnh ε (tủ lạnh):</span>
+                  <span>Hệ số làm lạnh ε (máy lạnh / tủ lạnh):</span>
                   <strong className="font-mono">{copFridge.toFixed(2)}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span>Hệ số bơm nhiệt K (sưởi):</span>
-                  <strong className="font-mono">{copPump.toFixed(2)}</strong>
                 </div>
               </>
             )}

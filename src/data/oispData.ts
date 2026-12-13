@@ -146,7 +146,7 @@ export const OISP_TRANSLATION_ITEMS: OispTranslationItem[] = [
         term: 'refrigerator',
         vi: 'máy lạnh',
         symbol: '$K = Q_c / W$',
-        note: 'Phân biệt với Heat Pump (bơm nhiệt): $K_{\\text{HP}} = Q_h / W = K + 1$.',
+        note: 'Công thức Carnot: $K_{\\text{max}} = \\frac{T_c}{T_h - T_c}$ (chương Nhiệt đã giảm tải Heat Pump).',
       },
       {
         term: 'extracts',
@@ -725,9 +725,9 @@ export const OISP_GLOSSARY: OispGlossaryEntry[] = [
     id: 'gl-th-13',
     topic: 'thermo',
     en: 'Coefficient of performance (COP)',
-    vi: 'Hệ số làm lạnh / bơm nhiệt',
+    vi: 'Hệ số làm lạnh (máy lạnh)',
     symbol: '$K_{\\text{ref}} = Q_c / W$',
-    trap: 'Có thể lớn hơn $1$; chú ý đề hỏi máy lạnh ($Q_c/W$) hay bơm nhiệt ($Q_h/W$).',
+    trap: 'Có thể lớn hơn $1$; Carnot máy lạnh đạt cực đại $K_{\\max} = T_c / (T_h - T_c)$.',
   },
   {
     id: 'gl-th-14',
@@ -1037,10 +1037,10 @@ export const OISP_CONFUSABLE_PAIRS: OispConfusablePair[] = [
     id: 'pair-6',
     leftEn: 'Heat engine (động cơ nhiệt)',
     leftVi: 'Hiệu suất $\\eta = \\frac{W}{Q_h} = 1 - \\frac{Q_c}{Q_h} < 1$',
-    rightEn: 'Refrigerator / Heat pump (máy lạnh / bơm nhiệt)',
-    rightVi: 'Hệ số $K_{\\text{ref}} = \\frac{Q_c}{W}$, $K_{\\text{HP}} = \\frac{Q_h}{W}$ (có thể $> 1$)',
+    rightEn: 'Refrigerator (máy lạnh)',
+    rightVi: 'Hệ số làm lạnh $K_{\\text{ref}} = \\frac{Q_c}{W}$ (có thể $> 1$)',
     examTrapNote:
-      'Đọc kỹ đề hỏi "refrigerator" (lấy nhiệt từ nguồn lạnh $Q_c$) hay "heat pump" (sưởi ấm nguồn nóng $Q_h$): luôn có $K_{\\text{HP}} = K_{\\text{ref}} + 1$.',
+      'Đọc kỹ đề hỏi hiệu suất động cơ nhiệt $\\eta = W / Q_h < 1$ hay hệ số làm lạnh máy lạnh $K_{\\text{ref}} = Q_c / W$ (lấy nhiệt từ nguồn lạnh $T_c$, có thể $> 1$).',
   },
   {
     id: 'pair-7',
