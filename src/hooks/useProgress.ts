@@ -138,6 +138,11 @@ export function useProgress() {
   }, []);
 
   const resetProgress = useCallback(() => {
+    try {
+      localStorage.removeItem('vl1_theory_inline_answers_v1');
+    } catch {
+      // Ignore storage errors
+    }
     setProgress(INITIAL_PROGRESS);
   }, []);
 

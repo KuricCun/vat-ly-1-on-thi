@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Bookmark,
@@ -91,6 +91,26 @@ function resolveQuestionImageUrl(url: string): string {
     : `${import.meta.env.BASE_URL}sbt-figs/${url}`;
 }
 
+const THEORY_INLINE_ANSWERS_KEY = 'vl1_theory_inline_answers_v1';
+
+function loadSavedInlineAnswers(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(THEORY_INLINE_ANSWERS_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const valid: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 3) {
+        valid[k] = v;
+      }
+    }
+    return valid;
+  } catch {
+    return {};
+  }
+}
+
 export const TheoryView: React.FC<Props> = ({
   bookmarkedIds,
   wrongQuestionIds,
@@ -101,8 +121,18 @@ export const TheoryView: React.FC<Props> = ({
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [langFilter, setLangFilter] = useState<LangFilter>('all');
   const [query, setQuery] = useState('');
-  const [inlineAnswers, setInlineAnswers] = useState<Record<string, number>>({});
+  const [inlineAnswers, setInlineAnswers] = useState<Record<string, number>>(
+    loadSavedInlineAnswers
+  );
   const { showBilingual, toggleBilingual } = useBilingual();
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEORY_INLINE_ANSWERS_KEY, JSON.stringify(inlineAnswers));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [inlineAnswers]);
   const [activeSession, setActiveSession] = useState<{
     exam: ExamSet;
     mode: 'exam' | 'practice';
