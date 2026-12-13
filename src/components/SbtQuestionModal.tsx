@@ -18,6 +18,9 @@ import { ChapterBankItem, Question, SbtQuestion, SbtSection } from '../types';
 import { SBT_PROBLEM_KEY } from '../data/sbtChecklist';
 import { SBT_EXAM_MATCH_BY_KEY } from '../data/sbtExamMatches';
 import { TOPIC_META } from '../data/constants';
+import { getQuestionTranslation } from '../data/translations';
+import { useBilingual } from '../hooks/useBilingual';
+import { BilingualOption, BilingualStem, BilingualTogglePill } from './BilingualText';
 import { MathText } from './MathText';
 import { QuestionDiagram } from './QuestionDiagram';
 
@@ -84,6 +87,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
   });
   const [selectedByKey, setSelectedByKey] = useState<Record<string, number>>({});
   const [zoomImg, setZoomImg] = useState(false);
+  const { showBilingual, toggleBilingual } = useBilingual();
 
   const activeBankItem = hasCustomItems ? customItems?.[currentIdx] : undefined;
   const currentKey = activeBankItem?.id ?? sectionKeys[currentIdx] ?? initialKey;
@@ -104,6 +108,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
   const sourceLabel = activeBankItem?.sourceLabel ?? 'SBT Vật Lý 1';
   const chosen = selectedByKey[currentKey];
   const isDone = completedSbtSet.has(progressKey);
+  const translation = question ? getQuestionTranslation(question.id) : undefined;
   const examMatch =
     activeBankItem?.sbtMatch ??
     (question?.sbtKey ? SBT_EXAM_MATCH_BY_KEY[question.sbtKey] : SBT_EXAM_MATCH_BY_KEY[currentKey]);
@@ -151,7 +156,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-stone-800 dark:bg-stone-900">
+      <div className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-stone-800 dark:bg-stone-900 ${showBilingual && translation ? 'max-w-4xl' : 'max-w-3xl'}`}>
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-stone-50/80 px-5 py-3.5 dark:border-stone-800 dark:bg-stone-950/60">
           <div className="flex flex-wrap items-center gap-2">
@@ -207,6 +212,11 @@ export const SbtQuestionModal: React.FC<Props> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
+            <BilingualTogglePill
+              showBilingual={showBilingual}
+              onToggle={toggleBilingual}
+              compact
+            />
             {question && (
               <button
                 type="button"
@@ -280,7 +290,11 @@ export const SbtQuestionModal: React.FC<Props> = ({
               )}
 
               <div className="text-base leading-relaxed text-stone-900 dark:text-stone-100">
-                <MathText text={question.text} />
+                <BilingualStem
+                  text={question.text}
+                  translation={translation}
+                  showBilingual={showBilingual}
+                />
               </div>
 
               {question.diagramKey && <QuestionDiagram diagramKey={question.diagramKey} />}
@@ -348,7 +362,12 @@ export const SbtQuestionModal: React.FC<Props> = ({
                         {OPTION_LABELS[optIdx]}
                       </span>
                       <span className="flex-1 leading-relaxed">
-                        <MathText text={opt} />
+                        <BilingualOption
+                          text={opt}
+                          translatedText={translation?.options[optIdx]}
+                          transLang={translation?.lang}
+                          showBilingual={showBilingual}
+                        />
                       </span>
                       {revealed && isCorrect && (
                         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />

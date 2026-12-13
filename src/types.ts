@@ -219,3 +219,10 @@ export interface UserProgress {
   completedSbtIds: string[];
   oispBestQuizScore: number;
 }
+
+export interface QuestionTranslation {
+  /** Language of the translated text ('en' when original is VI, 'vi' when original is EN) */
+  lang: 'vi' | 'en';
+  text: string;
+  options: [string, string, string, string];
+}

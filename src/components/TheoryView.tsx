@@ -21,6 +21,14 @@ import {
   THEORY_STATS,
 } from '../data/theoryBank';
 import { TOPIC_META } from '../data/constants';
+import { getQuestionTranslation } from '../data/translations';
+import { useBilingual } from '../hooks/useBilingual';
+import {
+  BilingualOption,
+  BilingualStem,
+  BilingualTogglePill,
+  isOptionTranslationMeaningful,
+} from './BilingualText';
 import { MathText } from './MathText';
 import { QuestionDiagram } from './QuestionDiagram';
 import { ExamSession } from './ExamSession';
@@ -94,6 +102,7 @@ export const TheoryView: React.FC<Props> = ({
   const [langFilter, setLangFilter] = useState<LangFilter>('all');
   const [query, setQuery] = useState('');
   const [inlineAnswers, setInlineAnswers] = useState<Record<string, number>>({});
+  const { showBilingual, toggleBilingual } = useBilingual();
   const [activeSession, setActiveSession] = useState<{
     exam: ExamSet;
     mode: 'exam' | 'practice';
@@ -521,6 +530,11 @@ export const TheoryView: React.FC<Props> = ({
                   {opt.label}
                 </button>
               ))}
+              <BilingualTogglePill
+                showBilingual={showBilingual}
+                onToggle={toggleBilingual}
+                compact
+              />
             </div>
           </div>
         </div>
@@ -547,6 +561,13 @@ export const TheoryView: React.FC<Props> = ({
               const isBookmarked = bookmarkedSet.has(q.id);
               const tierInfo = TIER_META[item.repeatTier];
               const topicMeta = TOPIC_META[item.topic];
+              const translation = getQuestionTranslation(q.id);
+              const hasBilingualOptions =
+                showBilingual &&
+                Boolean(translation) &&
+                translation!.options.some((optText, i) =>
+                  isOptionTranslationMeaningful(q.options[i], optText)
+                );
 
               return (
                 <article
@@ -605,7 +626,11 @@ export const TheoryView: React.FC<Props> = ({
 
                   {/* Question Text */}
                   <div className="mt-3.5 text-sm leading-relaxed font-medium text-stone-900 sm:text-[15px] dark:text-stone-100">
-                    <MathText text={q.text} />
+                    <BilingualStem
+                      text={q.text}
+                      translation={translation}
+                      showBilingual={showBilingual}
+                    />
                   </div>
 
                   {q.diagramKey && <QuestionDiagram diagramKey={q.diagramKey} />}
@@ -627,7 +652,11 @@ export const TheoryView: React.FC<Props> = ({
                   )}
 
                   {/* 4 Clickable A/B/C/D Option Buttons */}
-                  <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div
+                    className={`mt-4 grid grid-cols-1 gap-2 ${
+                      hasBilingualOptions ? 'xl:grid-cols-2' : 'sm:grid-cols-2'
+                    }`}
+                  >
                     {q.options.map((opt, optIdx) => {
                       const isSelected = chosen === optIdx;
                       const isCorrect = optIdx === q.correctIndex;
@@ -671,7 +700,12 @@ export const TheoryView: React.FC<Props> = ({
                             {OPTION_LABELS[optIdx]}
                           </span>
                           <span className="flex-1 leading-relaxed">
-                            <MathText text={opt} />
+                            <BilingualOption
+                              text={opt}
+                              translatedText={translation?.options[optIdx]}
+                              transLang={translation?.lang}
+                              showBilingual={showBilingual}
+                            />
                           </span>
                           {isAnswered && isCorrect && (
                             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />

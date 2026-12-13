@@ -51,6 +51,9 @@ import {
   CHAPTER_BANK_STATS,
 } from '../data/chapterExamBank';
 import { TOPIC_META } from '../data/constants';
+import { getQuestionTranslation } from '../data/translations';
+import { useBilingual } from '../hooks/useBilingual';
+import { BilingualTogglePill } from './BilingualText';
 import { MathText } from './MathText';
 import { ExamSession } from './ExamSession';
 import { SbtQuestionModal } from './SbtQuestionModal';
@@ -114,6 +117,7 @@ export const RoadmapView: React.FC<Props> = ({
   const [examTestedLevel, setExamTestedLevel] = useState<'all' | ExamMatchLevel>('all');
   const [examTestedPattern, setExamTestedPattern] = useState<string>('all');
   const [examTestedUnfinishedOnly, setExamTestedUnfinishedOnly] = useState(false);
+  const { showBilingual, toggleBilingual } = useBilingual();
 
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [highlightedSectionId, setHighlightedSectionId] = useState<string | null>(null);
@@ -1158,6 +1162,11 @@ export const RoadmapView: React.FC<Props> = ({
                     {opt.label}
                   </button>
                 ))}
+                <BilingualTogglePill
+                  showBilingual={showBilingual}
+                  onToggle={toggleBilingual}
+                  compact
+                />
               </div>
             </div>
 
@@ -1243,6 +1252,7 @@ export const RoadmapView: React.FC<Props> = ({
                 const progressKey = getBankItemProgressKey(item);
                 const isDone = completedSbtSet.has(progressKey);
                 const topicMeta = TOPIC_META[item.question.topic];
+                const translation = getQuestionTranslation(item.question.id);
                 const modalTitle =
                   examTestedChapter === 'all'
                     ? 'Ôn Câu Đã Ra Thi (Ch. 4–8)'
@@ -1347,6 +1357,14 @@ export const RoadmapView: React.FC<Props> = ({
                       <div className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-700 dark:text-stone-300">
                         <MathText text={item.question.text} />
                       </div>
+                      {showBilingual && translation && (
+                        <div className="mt-1.5 line-clamp-2 rounded border border-sky-200/70 bg-sky-50/40 px-2 py-1 text-[11px] leading-relaxed text-stone-600 dark:border-sky-900/50 dark:bg-sky-950/20 dark:text-stone-300">
+                          <span className="mr-1 font-mono text-[9.5px] font-bold uppercase text-sky-700 dark:text-sky-400">
+                            {translation.lang === 'en' ? 'EN:' : 'VI:'}
+                          </span>
+                          <MathText text={translation.text} />
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-2.5 dark:border-stone-800">

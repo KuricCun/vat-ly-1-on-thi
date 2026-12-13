@@ -13,6 +13,9 @@ import {
 } from 'lucide-react';
 import { ExamAttempt, ExamSet, Question, TopicId } from '../types';
 import { TOPIC_META } from '../data/constants';
+import { getQuestionTranslation } from '../data/translations';
+import { useBilingual } from '../hooks/useBilingual';
+import { BilingualOption, BilingualStem, BilingualTogglePill } from './BilingualText';
 import { MathText } from './MathText';
 import { QuestionDiagram } from './QuestionDiagram';
 
@@ -113,6 +116,8 @@ export const ExamSession: React.FC<Props> = ({
   }, [submitted, mode, handleSubmit]);
 
   const currentQ = exam.questions[currentIdx];
+  const { showBilingual, toggleBilingual } = useBilingual();
+  const translation = getQuestionTranslation(currentQ.id);
   const answeredCount = Object.keys(answers).length;
   const chosenForCurrent = answers[currentQ.id];
   const showFeedback = submitted || (mode === 'practice' && chosenForCurrent !== undefined);
@@ -262,7 +267,12 @@ export const ExamSession: React.FC<Props> = ({
                 )}
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <BilingualTogglePill
+                  showBilingual={showBilingual}
+                  onToggle={toggleBilingual}
+                  compact
+                />
                 <button
                   onClick={() =>
                     setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))
@@ -294,7 +304,11 @@ export const ExamSession: React.FC<Props> = ({
 
             {/* Question Text */}
             <div className="mt-4 text-base leading-relaxed text-stone-900 dark:text-stone-100">
-              <MathText text={currentQ.text} />
+              <BilingualStem
+                text={currentQ.text}
+                translation={translation}
+                showBilingual={showBilingual}
+              />
             </div>
 
             {currentQ.diagramKey && <QuestionDiagram diagramKey={currentQ.diagramKey} />}
@@ -364,7 +378,12 @@ export const ExamSession: React.FC<Props> = ({
                       {OPTION_LABELS[optIdx]}
                     </span>
                     <span className="flex-1 leading-relaxed">
-                      <MathText text={opt} />
+                      <BilingualOption
+                        text={opt}
+                        translatedText={translation?.options[optIdx]}
+                        transLang={translation?.lang}
+                        showBilingual={showBilingual}
+                      />
                     </span>
                     {showFeedback && isCorrect && (
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />

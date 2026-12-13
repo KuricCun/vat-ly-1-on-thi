@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { NavTab } from './types';
 import { useProgress } from './hooks/useProgress';
+import { BilingualProvider, useBilingual } from './hooks/useBilingual';
 import { DashboardView } from './components/DashboardView';
 import { RoadmapView } from './components/RoadmapView';
 import { OispView } from './components/OispView';
@@ -40,13 +41,14 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ classN
     { id: 'calculator', label: 'Máy tính', icon: Calculator },
   ];
 
-export function App() {
+function AppContent() {
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [roadmapInitialSubTab, setRoadmapInitialSubTab] = useState<
     'roadmap' | 'sbt' | 'exam-tested'
   >('roadmap');
   const [constantsOpen, setConstantsOpen] = useState(false);
   const [autoStartWrong, setAutoStartWrong] = useState(false);
+  const { showBilingual, toggleBilingual } = useBilingual();
   const [darkMode, setDarkMode] = useState(() => {
     try {
       return localStorage.getItem('vl1_theme') === 'dark';
@@ -126,6 +128,21 @@ export function App() {
 
           {/* Right Tools */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleBilingual}
+              aria-pressed={showBilingual}
+              title="Bật/tắt bản dịch song ngữ VI ↔ EN cho toàn bộ câu hỏi"
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+                showBilingual
+                  ? 'border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200 dark:hover:bg-sky-900/60'
+                  : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800'
+              }`}
+            >
+              <Languages className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden md:inline">Song ngữ</span>
+              <span className="font-mono text-[10px]">VI↔EN</span>
+            </button>
             <button
               onClick={() => setConstantsOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
@@ -251,6 +268,14 @@ export function App() {
 
       <PrintableCheatSheet />
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <BilingualProvider>
+      <AppContent />
+    </BilingualProvider>
   );
 }
 
