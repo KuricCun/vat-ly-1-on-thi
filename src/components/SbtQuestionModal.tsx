@@ -332,7 +332,7 @@ export const SbtQuestionModal: React.FC<Props> = ({
                   const revealed = chosen !== undefined;
 
                   let cls =
-                    'border-stone-200 bg-white hover:border-amber-600/60 hover:bg-amber-50/40 dark:border-stone-700 dark:bg-stone-900 dark:hover:border-amber-500/50';
+                    'border-stone-200 bg-white text-stone-900 hover:border-amber-600/60 hover:bg-amber-50/40 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-amber-500/50';
                   if (revealed) {
                     if (isCorrect) {
                       cls =
@@ -341,7 +341,8 @@ export const SbtQuestionModal: React.FC<Props> = ({
                       cls =
                         'border-rose-500 bg-rose-50/85 text-rose-950 dark:border-rose-600 dark:bg-rose-950/45 dark:text-rose-100';
                     } else {
-                      cls = 'border-stone-200 opacity-65 dark:border-stone-800';
+                      cls =
+                        'border-stone-200 bg-white text-stone-700 opacity-65 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300';
                     }
                   }
 

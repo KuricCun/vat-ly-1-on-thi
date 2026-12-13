@@ -82,7 +82,7 @@ export const BilingualStem: React.FC<StemProps> = ({ text, translation, showBili
         <div className="mb-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
           {origLabel}
         </div>
-        <div className="leading-relaxed">
+        <div className="leading-relaxed text-stone-900 dark:text-stone-100">
           <MathText text={text} />
         </div>
       </div>

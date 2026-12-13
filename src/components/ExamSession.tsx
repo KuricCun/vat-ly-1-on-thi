@@ -336,7 +336,7 @@ export const ExamSession: React.FC<Props> = ({
                 const isCorrect = optIdx === currentQ.correctIndex;
 
                 let stateClass =
-                  'border-stone-200 bg-white hover:border-amber-700/50 hover:bg-amber-50/40 dark:border-stone-700 dark:bg-stone-900 dark:hover:border-amber-500/50';
+                  'border-stone-200 bg-white text-stone-900 hover:border-amber-700/50 hover:bg-amber-50/40 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-amber-500/50';
                 if (showFeedback) {
                   if (isCorrect) {
                     stateClass =
@@ -345,11 +345,12 @@ export const ExamSession: React.FC<Props> = ({
                     stateClass =
                       'border-rose-500 bg-rose-50/80 text-rose-950 dark:border-rose-600 dark:bg-rose-950/40 dark:text-rose-100';
                   } else {
-                    stateClass = 'border-stone-200 opacity-65 dark:border-stone-800';
+                    stateClass =
+                      'border-stone-200 bg-white text-stone-700 opacity-65 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300';
                   }
                 } else if (isSelected) {
                   stateClass =
-                    'border-amber-700 bg-amber-50 ring-1 ring-amber-700 dark:border-amber-500 dark:bg-amber-950/40 dark:ring-amber-500';
+                    'border-amber-700 bg-amber-50 text-stone-900 ring-1 ring-amber-700 dark:border-amber-500 dark:bg-amber-950/40 dark:text-stone-100 dark:ring-amber-500';
                 }
 
                 return (

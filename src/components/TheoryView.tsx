@@ -692,7 +692,7 @@ export const TheoryView: React.FC<Props> = ({
                       const isCorrect = optIdx === q.correctIndex;
 
                       let btnClass =
-                        'border-stone-200 bg-stone-50/50 hover:border-amber-700/50 hover:bg-amber-50/40 dark:border-stone-700 dark:bg-stone-800/40 dark:hover:border-amber-500/50';
+                        'border-stone-200 bg-stone-50/50 text-stone-900 hover:border-amber-700/50 hover:bg-amber-50/40 dark:border-stone-700 dark:bg-stone-800/40 dark:text-stone-100 dark:hover:border-amber-500/50';
                       if (isAnswered) {
                         if (isCorrect) {
                           btnClass =
@@ -702,7 +702,7 @@ export const TheoryView: React.FC<Props> = ({
                             'border-rose-500 bg-rose-50/90 text-rose-950 dark:border-rose-600 dark:bg-rose-950/50 dark:text-rose-100';
                         } else {
                           btnClass =
-                            'border-stone-200 opacity-65 dark:border-stone-800';
+                            'border-stone-200 bg-white text-stone-700 opacity-65 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300';
                         }
                       }
 

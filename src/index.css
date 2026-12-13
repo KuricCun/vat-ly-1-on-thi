@@ -1,8 +1,10 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
+    color-scheme: light;
     --bg-canvas: #faf7f2;
     --bg-surface: #ffffff;
     --bg-subtle: #f3ece1;
@@ -14,6 +16,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --bg-canvas: #14110f;
     --bg-surface: #1e1916;
     --bg-subtle: #29221e;
